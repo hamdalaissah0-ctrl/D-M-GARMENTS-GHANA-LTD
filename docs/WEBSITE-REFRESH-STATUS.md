@@ -51,3 +51,19 @@ is a local demonstration; it sends no orders, customer details or payments.
 The storefront architecture is planned, not implemented as a live payment system.
 Prices, delivery rules, inventory model and payment-account decisions are required
 before commerce development and its security tests.
+
+## Deployment verification checkpoint
+
+The first review commit (89dcf0bd988a7426bc0d5aafc128ae124fac817f)
+built successfully on Vercel Linux and reached READY. The static mobile design
+review returned HTTP 200.
+
+The first requests to the homepage/About returned HTTP 500. Runtime logs confirmed
+that the preview lacked NEXT_PUBLIC_SUPABASE_ANON_KEY. Its existing production
+environment entry was scoped to production only; the public key's target was
+extended to preview without changing its value or database permissions. A fresh
+deployment is required to apply that configuration.
+
+Protected preview links remain protected. No public protection-bypass link is
+distributed. Main production rollout is deferred until the design review and
+remaining security/functional checks are complete.
