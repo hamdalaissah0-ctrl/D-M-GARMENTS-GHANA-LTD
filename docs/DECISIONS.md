@@ -1,5 +1,51 @@
 # D&M Garments — Decision Log (ADRs)
 
+## ADR-026 — Mobile review and restrained motion (2026-12-02)
+
+The user requested a separately reviewable mobile interface and modern transitions,
+cards and submission feedback. Add a clearly labelled, noindex design-review page
+with About, Storefront and Submission States tabs. It is a non-transactional concept:
+the basket is local and no requests, personal data or payments are sent.
+
+Use native Web Animations for ScrollReveal and a local CSS/SVG SuccessMark.
+Keep content visible without JavaScript and respect reduced-motion preferences.
+Only show the real form's success mark after the API returns its persisted reference.
+Magic UI reference sources and their MIT license are retained under docs/research-assets;
+they are not loaded by the application. No paid component is added.
+
+Reset the video player's local state by remounting its internal player on video ID
+changes rather than synchronously setting multiple states inside an effect. This
+resolves the pre-existing lint failure while also resetting duration for each video.
+
+## ADR-027 — Dependency patches and build privacy (2026-12-02)
+
+Upgrade Next.js and its ESLint configuration to 16.4.6 and direct Zod to 4.6.6;
+apply compatible lockfile fixes without --force. Keep the final audit counts in
+the current refresh status, distinguishing dependencies from proven vulnerabilities
+in the deployed application's reachable code.
+
+Disable Sentry build-plugin telemetry and source-map uploads explicitly. The source
+map upload was previously deferred (ADR-018); runtime error monitoring remains
+configured as before. This also allows local build verification without sending
+build telemetry or source maps to Sentry.
+
+## ADR-025 — Website polish and storefront expansion (2026-12-02)
+
+The user has authorized professional website improvements and a phased storefront
+expansion. Preserve the current enquiry and staff workflows while introducing a
+separate direct-purchase journey for products with approved prices and fulfilment
+rules. This revisits ADR-004's earlier scope restriction; it does not convert
+existing enquiries into paid orders.
+
+The first implementation updates the homepage hero and category layout, completes
+the About page using established service facts, hides unpublished testimonials,
+and improves navigation semantics. It reuses existing components and D&M media;
+no new UI library, payment provider or database migration is introduced.
+
+The detailed proposal is in `STOREFRONT-DELIVERY-PLAN.md`. Checkout requires explicit
+commercial rules and a tested server-authoritative payment and inventory workflow.
+Historical PASS entries remain historical; record fresh verification separately.
+
 ## ADR-001
 **Decision:** Use Supabase (Postgres + Auth + Storage + Edge Functions) as the sole backend.
 **Reason:** One integrated service covers database, auth, file storage and serverless functions with RLS tying them together — avoids bolting together several unrelated backend services.

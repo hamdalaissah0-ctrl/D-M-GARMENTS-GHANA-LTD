@@ -22,17 +22,25 @@ function formatTime(seconds: number) {
   return `${m}:${s.toString().padStart(2, "0")}`
 }
 
-export function VideoLightbox({
-  videos,
-  index,
-  onIndexChange,
-  onClose,
-}: {
+type VideoLightboxProps = {
   videos: PortfolioVideo[]
   index: number
   onIndexChange: (i: number) => void
   onClose: () => void
-}) {
+}
+
+export function VideoLightbox(props: VideoLightboxProps) {
+  const selected = props.videos[props.index]
+  if (!selected) return null
+  return <VideoLightboxPlayer key={selected.id} {...props} />
+}
+
+function VideoLightboxPlayer({
+  videos,
+  index,
+  onIndexChange,
+  onClose,
+}: VideoLightboxProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [playing, setPlaying] = useState(false)
@@ -51,13 +59,6 @@ export function VideoLightbox({
   const goNext = useCallback(() => {
     onIndexChange((index + 1) % videos.length)
   }, [index, videos.length, onIndexChange])
-
-  useEffect(() => {
-    setPlaying(false)
-    setLoading(true)
-    setErrored(false)
-    setProgress(0)
-  }, [index])
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {

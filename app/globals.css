@@ -129,6 +129,23 @@
   }
 }
 
+/* Confirmation is shown only after the submission API returns a request number. */
+.dm-success-ring {
+  stroke-dasharray: 1;
+  animation: dm-confirm-draw 420ms ease-out both;
+}
+.dm-success-check {
+  stroke-dasharray: 1;
+  animation: dm-confirm-draw 300ms 160ms ease-out both;
+}
+@keyframes dm-confirm-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-success-ring, .dm-success-check { animation: none; }
+}
+
 /* Tokens from the ported startup-nextjs (NextJSTemplates, MIT) component set.
    --color-primary already resolves to our brand green via --primary above. */
 @theme {

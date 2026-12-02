@@ -4,7 +4,8 @@ import { useMemo, useState } from "react"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { toast } from "sonner"
-import { Phone, MessageCircle, Minus, Plus, CheckCircle2, Loader2 } from "lucide-react"
+import { Phone, MessageCircle, Minus, Plus, Loader2 } from "lucide-react"
+import { SuccessMark } from "@/components/shared/success-mark"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -233,7 +234,7 @@ export function QuickOrderForm({
             <DialogTitle className="sr-only">Order submitted</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <CheckCircle2 className="size-12 text-primary" />
+              <SuccessMark className="size-14 text-primary" />
             <p className="text-lg font-semibold text-foreground">Your order has been submitted!</p>
             <p className="text-sm text-muted-foreground">
               Order number: <span className="font-medium text-foreground">{result}</span>

@@ -19,9 +19,15 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
   const pathname = usePathname()
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = navbarOpen ? "hidden" : ""
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setNavbarOpen(false)
+    }
+    if (navbarOpen) document.addEventListener("keydown", handleEscape)
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener("keydown", handleEscape)
     }
   }, [navbarOpen])
 
@@ -42,13 +48,14 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 onClick={link.href === "/" ? handleHomeClick : undefined}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
                   active ? "bg-accent text-primary" : "text-muted-foreground hover:text-foreground"
@@ -79,8 +86,11 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
         </div>
 
         <button
+          type="button"
           onClick={() => setNavbarOpen((v) => !v)}
           aria-label="Toggle menu"
+          aria-expanded={navbarOpen}
+          aria-controls={navbarOpen ? "mobile-navigation" : undefined}
           className="flex size-9 shrink-0 items-center justify-center rounded-full text-foreground lg:hidden"
         >
           {navbarOpen ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -88,7 +98,7 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
       </div>
 
       {navbarOpen && (
-        <nav className="mx-auto mt-2 max-w-6xl rounded-3xl border border-border/70 bg-white p-4 shadow-lg lg:hidden">
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className="mx-auto mt-2 max-w-6xl rounded-3xl border border-border/70 bg-white p-4 shadow-lg lg:hidden">
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href
@@ -96,6 +106,7 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={active ? "page" : undefined}
                     onClick={(e) => {
                       setNavbarOpen(false)
                       if (link.href === "/") handleHomeClick(e)

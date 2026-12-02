@@ -6,7 +6,8 @@ import { track } from "@vercel/analytics"
 import { useFieldArray, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus, Trash2, UploadCloud, Loader2, CheckCircle2 } from "lucide-react"
+import { Plus, Trash2, UploadCloud, Loader2 } from "lucide-react"
+import { SuccessMark } from "@/components/shared/success-mark"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -150,7 +151,7 @@ export function OrderForm() {
     return (
       <Card className="mx-auto max-w-xl">
         <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <CheckCircle2 className="size-10 text-primary" />
+          <SuccessMark className="size-14 text-primary" />
           <h2 className="text-xl font-semibold text-foreground">
             Your request has been received.
           </h2>
