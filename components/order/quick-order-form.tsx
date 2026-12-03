@@ -76,7 +76,11 @@ export function QuickOrderForm({
       )
       const data = await res.json()
       if (!res.ok) throw new Error(data.error ?? "Submission failed")
+      if (typeof data.order_number !== "string" || !data.order_number.trim()) {
+        throw new Error("We could not confirm your request. Please retry with the same details.")
+      }
       setResult(data.order_number)
+      setTurnstileToken(null)
       track("order_submitted", { category: categoryName, quantity })
     } catch (e) {
       toast.error(
@@ -231,16 +235,16 @@ export function QuickOrderForm({
       <Dialog open={!!result} onOpenChange={(open) => !open && setResult(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="sr-only">Order submitted</DialogTitle>
+            <DialogTitle className="sr-only">Request received</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col items-center gap-3 py-4 text-center">
               <SuccessMark className="size-14 text-primary" />
-            <p className="text-lg font-semibold text-foreground">Your order has been submitted!</p>
+            <p className="text-lg font-semibold text-foreground">Your request has been received.</p>
             <p className="text-sm text-muted-foreground">
-              Order number: <span className="font-medium text-foreground">{result}</span>
+              Request number: <span className="font-medium text-foreground">{result}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              Our team will review your request and contact you using the details you provided.
+              Our team will review your request and contact you using the details you provided. No payment has been taken.
             </p>
             <Link href="/track" className="text-sm font-medium text-primary hover:underline">
               Track your request status
