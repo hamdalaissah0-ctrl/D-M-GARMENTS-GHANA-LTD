@@ -133,6 +133,9 @@ export function OrderForm() {
         throw new Error(data.error ?? "Submission failed")
       }
 
+      if (typeof data.order_number !== "string" || !data.order_number.trim()) {
+        throw new Error("We could not confirm your request. Please retry with the same details.")
+      }
       setResult({ orderNumber: data.order_number })
       track("order_submitted", { source: "full_rfq_form", item_count: values.items.length })
     } catch (err) {
@@ -150,7 +153,7 @@ export function OrderForm() {
   if (result) {
     return (
       <Card className="mx-auto max-w-xl">
-        <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
+        <CardContent role="status" aria-live="polite" className="flex flex-col items-center gap-4 py-12 text-center">
           <SuccessMark className="size-14 text-primary" />
           <h2 className="text-xl font-semibold text-foreground">
             Your request has been received.
@@ -159,7 +162,7 @@ export function OrderForm() {
             Request number: <span className="font-medium text-foreground">{result.orderNumber}</span>
           </p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Our team will review your request and contact you using the details you provided.
+            Our team will review your request and contact you using the details you provided. No payment has been taken.
           </p>
           <Link href="/track" className="text-sm font-medium text-primary hover:underline">
             Track your request status
