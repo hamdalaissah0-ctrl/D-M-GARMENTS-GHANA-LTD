@@ -2,23 +2,10 @@
 
 import { revalidatePath } from "next/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { createClient } from "@/lib/supabase/server"
+import { requireStaff } from "@/lib/auth/require-staff"
 import type { Database } from "@/types/database"
 
 type StaffRole = Database["public"]["Enums"]["staff_role"]
-
-async function requireAdmin() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
-
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single()
-  if (!profile || (profile.role !== "super_admin" && profile.role !== "admin")) {
-    throw new Error("Only admins can manage staff")
-  }
-}
 
 function generateTempPassword(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(18))
@@ -26,7 +13,7 @@ function generateTempPassword(): string {
 }
 
 export async function inviteStaff(fullName: string, email: string, role: StaffRole) {
-  await requireAdmin()
+  await requireStaff(true)
   const admin = createAdminClient()
 
   const tempPassword = generateTempPassword()
@@ -58,16 +45,14 @@ export async function inviteStaff(fullName: string, email: string, role: StaffRo
 }
 
 export async function updateStaffRole(staffId: string, role: StaffRole) {
-  await requireAdmin()
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("profiles").update({ role }).eq("id", staffId)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/staff")
 }
 
 export async function toggleStaffActive(staffId: string, active: boolean) {
-  await requireAdmin()
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("profiles").update({ active }).eq("id", staffId)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/staff")

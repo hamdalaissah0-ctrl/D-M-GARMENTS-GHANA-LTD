@@ -1,21 +1,12 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { requireStaff } from "@/lib/auth/require-staff"
 import type { OrderStatus } from "@/lib/order-status"
 import type { Database } from "@/types/database"
 
 type CommunicationChannel = Database["public"]["Enums"]["communication_channel"]
 type OrderPriority = Database["public"]["Enums"]["order_priority"]
-
-async function requireStaff() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
-  return { supabase, userId: user.id }
-}
 
 export async function updateOrderStatus(orderId: string, status: OrderStatus) {
   const { supabase } = await requireStaff()

@@ -34,6 +34,7 @@ type ContactInput = z.infer<typeof contactSchema>
 export function ContactForm() {
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
+  const [challengeAttempt, setChallengeAttempt] = useState(0)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   const form = useForm<ContactInput>({
@@ -77,8 +78,9 @@ export function ContactForm() {
           ? err.message
           : "We couldn't send your message right now. Please try again or contact D&M directly."
       )
-      setTurnstileToken(null)
     } finally {
+      setTurnstileToken(null)
+      setChallengeAttempt((attempt) => attempt + 1)
       setSubmitting(false)
     }
   }
@@ -154,7 +156,7 @@ export function ContactForm() {
             </FormItem>
           )}
         />
-        <TurnstileWidget onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
+        <TurnstileWidget key={challengeAttempt} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
         <Button type="submit" disabled={submitting || !turnstileToken}>
           {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
           {submitting ? "Sending..." : "Send Message"}

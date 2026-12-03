@@ -10,7 +10,8 @@ export const metadata: Metadata = {
     "Submit a manufacturing request to D&M Garments Ghana Limited — tell us what you need, upload reference designs, and our team will contact you.",
 }
 
-export default async function OrderPage() {
+export default async function OrderPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
+  const { product } = await searchParams
   const company = await getCompanyProfile()
 
   return (
@@ -26,7 +27,7 @@ export default async function OrderPage() {
               Tell us what you need and our team will review your request and get in touch.
             </p>
           </div>
-          <OrderForm />
+          <OrderForm productName={typeof product === "string" ? product.slice(0, 200) : ""} />
         </div>
       </main>
       <SiteFooter company={company} />

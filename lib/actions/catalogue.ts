@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { requireStaff } from "@/lib/auth/require-staff"
 import { slugify } from "@/lib/slugify"
 import type { Database } from "@/types/database"
 
@@ -18,7 +18,7 @@ export interface CategoryInput {
 }
 
 export async function upsertCategory(input: CategoryInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const slug = slugify(input.name)
   const payload = {
     name: input.name,
@@ -38,7 +38,7 @@ export async function upsertCategory(input: CategoryInput) {
 }
 
 export async function deleteCategory(id: string) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("categories").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/categories")
@@ -57,7 +57,7 @@ export interface ProductInput {
 }
 
 export async function upsertProduct(input: ProductInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const slug = slugify(input.name)
   const payload = {
     category_id: input.category_id,
@@ -103,7 +103,7 @@ export async function upsertProduct(input: ProductInput) {
 }
 
 export async function archiveProduct(id: string) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("products").update({ status: "archived" }).eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/products")

@@ -33,12 +33,17 @@ import {
 } from "@/lib/supabase/upload"
 import { TurnstileWidget } from "@/components/shared/turnstile-widget"
 
-export function OrderForm() {
+export function OrderForm({ productName = "", initialItems, onReceived }: {
+  productName?: string
+  initialItems?: { product_name: string; product_description: string; quantity: number }[]
+  onReceived?: () => void
+}) {
   const idempotencyKey = useMemo(() => crypto.randomUUID(), [])
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
   const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<{ orderNumber: string } | null>(null)
+  const [challengeAttempt, setChallengeAttempt] = useState(0)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   const form = useForm<OrderRequestFormInput, unknown, OrderRequestInput>({
@@ -50,7 +55,7 @@ export function OrderForm() {
       email: "",
       company_name: "",
       location: "",
-      items: [{ product_name: "", product_description: "", quantity: 1 }],
+      items: initialItems ?? [{ product_name: productName, product_description: "", quantity: 1 }],
       customer_description: "",
       preferred_deadline: "",
       delivery_location: "",
@@ -137,6 +142,7 @@ export function OrderForm() {
         throw new Error("We could not confirm your request. Please retry with the same details.")
       }
       setResult({ orderNumber: data.order_number })
+      onReceived?.()
       track("order_submitted", { source: "full_rfq_form", item_count: values.items.length })
     } catch (err) {
       toast.error(
@@ -144,8 +150,9 @@ export function OrderForm() {
           ? err.message
           : "We couldn't submit your request right now. Your information has not been lost — please try again or contact D&M directly."
       )
-      setTurnstileToken(null)
     } finally {
+      setTurnstileToken(null)
+      setChallengeAttempt((attempt) => attempt + 1)
       setSubmitting(false)
     }
   }
@@ -411,7 +418,7 @@ export function OrderForm() {
           </div>
         </section>
 
-        <TurnstileWidget onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
+        <TurnstileWidget key={challengeAttempt} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
 
         <Button
           type="submit"

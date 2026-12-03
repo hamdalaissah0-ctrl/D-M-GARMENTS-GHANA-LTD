@@ -9,6 +9,7 @@ import { LogoMark } from "@/components/layout/logo-mark"
 const NAV_LINKS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/products", label: "Services", icon: Shirt },
+  { href: "/shop", label: "Catalogue", icon: Shirt },
   { href: "/portfolio", label: "Portfolio", icon: Images },
   { href: "/about", label: "About", icon: Info },
   { href: "/contact", label: "Contact", icon: Mail },

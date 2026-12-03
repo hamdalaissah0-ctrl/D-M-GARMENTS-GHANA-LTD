@@ -65,7 +65,7 @@ function isValidBody(body: unknown): body is SubmitOrderBody {
   for (const item of b.items) {
     if (typeof item !== "object" || item === null) return false
     const i = item as Record<string, unknown>
-    if (typeof i.quantity !== "number" || i.quantity <= 0 || i.quantity > 1_000_000) {
+    if (typeof i.quantity !== "number" || !Number.isSafeInteger(i.quantity) || i.quantity <= 0 || i.quantity > 1_000_000) {
       return false
     }
   }
@@ -84,7 +84,8 @@ function isValidBody(body: unknown): body is SubmitOrderBody {
       const f = file as Record<string, unknown>
       if (
         typeof f.storage_path !== "string" ||
-        !f.storage_path.startsWith("pending/") ||
+        !f.storage_path.startsWith(`pending/${b.idempotency_key}/`) ||
+        f.storage_path.includes("..") ||
         typeof f.original_filename !== "string" ||
         typeof f.mime_type !== "string" ||
         typeof f.size_bytes !== "number"

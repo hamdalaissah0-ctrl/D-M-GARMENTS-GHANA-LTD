@@ -11,7 +11,7 @@ export default function Hero({
   company: CompanyProfile | null
   imageUrl?: string | null
 }) {
-  const whatsappNumber = company?.phone_primary?.replace(/[^0-9]/g, "")
+  const whatsappNumber = company?.whatsapp_number?.replace(/[^0-9]/g, "")
 
   return (
     <section className="overflow-hidden border-b border-border bg-background py-12 sm:py-16 lg:py-20">
@@ -19,15 +19,15 @@ export default function Hero({
         <div className="max-w-xl">
           <SectionEyebrow>Garment manufacturing in Ghana</SectionEyebrow>
           <h1 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-            High-Quality Uniforms, <span className="text-primary">Made Right.</span>
+            Uniforms for the people <span className="text-primary">behind your business.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
             Uniforms and branded garments for the people who make your business work.
             {" "}{company?.company_name ?? "D&M Garments Ghana Limited"} brings garment manufacturing, embroidery and printing together.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/products" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
-              Explore our services
+            <Link href="/shop" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+              Browse garments
             </Link>
             <Link href="/order" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border px-6 py-3 text-base font-semibold text-foreground transition-colors hover:bg-accent">
               Request a quote

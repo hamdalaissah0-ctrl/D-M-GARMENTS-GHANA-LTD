@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { toast } from "sonner"
@@ -29,7 +29,7 @@ export function QuickOrderForm({
   availableSizes: string[]
   company: CompanyProfile | null
 }) {
-  const idempotencyKey = useMemo(() => crypto.randomUUID(), [])
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
   const [size, setSize] = useState<string | null>(availableSizes[0] ?? null)
   const [quantity, setQuantity] = useState(50)
   const [details, setDetails] = useState("")
@@ -37,9 +37,14 @@ export function QuickOrderForm({
   const [phone, setPhone] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<string | null>(null)
+  const [challengeAttempt, setChallengeAttempt] = useState(0)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   async function handleSubmit() {
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1_000_000) {
+      toast.error("Enter a whole quantity between 1 and 1,000,000.")
+      return
+    }
     if (!fullName.trim() || !phone.trim()) {
       toast.error("Please enter your name and phone number")
       return
@@ -79,8 +84,8 @@ export function QuickOrderForm({
       if (typeof data.order_number !== "string" || !data.order_number.trim()) {
         throw new Error("We could not confirm your request. Please retry with the same details.")
       }
+      setIdempotencyKey(crypto.randomUUID())
       setResult(data.order_number)
-      setTurnstileToken(null)
       track("order_submitted", { category: categoryName, quantity })
     } catch (e) {
       toast.error(
@@ -88,8 +93,9 @@ export function QuickOrderForm({
           ? e.message
           : "We couldn't submit your request right now. Please try again or contact D&M directly."
       )
-      setTurnstileToken(null)
     } finally {
+      setTurnstileToken(null)
+      setChallengeAttempt((attempt) => attempt + 1)
       setSubmitting(false)
     }
   }
@@ -142,6 +148,7 @@ export function QuickOrderForm({
               <button
                 key={s}
                 type="button"
+                aria-pressed={size === s}
                 onClick={() => setSize(s)}
                 className={cn(
                   "rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors",
@@ -192,8 +199,8 @@ export function QuickOrderForm({
 
       {/* Details */}
       <div>
-        <p className="text-sm font-medium text-foreground">Colours, branding & other details</p>
-        <Textarea
+        <Label htmlFor="quick-order-details">Colours, branding &amp; other details</Label>
+        <Textarea id="quick-order-details"
           className="mt-2"
           rows={3}
           placeholder="E.g. navy and white, embroider our school crest on the chest..."
@@ -220,7 +227,7 @@ export function QuickOrderForm({
         </div>
       </div>
 
-      <TurnstileWidget onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
+      <TurnstileWidget key={challengeAttempt} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
 
       <Button
         size="lg"

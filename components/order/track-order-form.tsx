@@ -22,6 +22,7 @@ interface TrackResult {
 export function TrackOrderForm() {
   const [orderNumber, setOrderNumber] = useState("")
   const [phone, setPhone] = useState("")
+  const [challengeAttempt, setChallengeAttempt] = useState(0)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<TrackResult | null>(null)
@@ -58,14 +59,14 @@ export function TrackOrderForm() {
         } else {
           toast.error(data.error ?? "We couldn't look up that request right now.")
         }
-        setTurnstileToken(null)
         return
       }
       setResult(data as TrackResult)
     } catch {
       toast.error("We couldn't look up that request right now. Please try again.")
-      setTurnstileToken(null)
     } finally {
+      setTurnstileToken(null)
+      setChallengeAttempt((attempt) => attempt + 1)
       setSubmitting(false)
     }
   }
@@ -97,7 +98,7 @@ export function TrackOrderForm() {
               />
             </div>
           </div>
-          <TurnstileWidget onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
+          <TurnstileWidget key={challengeAttempt} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
           <Button onClick={handleSubmit} disabled={submitting || !turnstileToken}>
             {submitting ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
             {submitting ? "Looking up..." : "Track Request"}

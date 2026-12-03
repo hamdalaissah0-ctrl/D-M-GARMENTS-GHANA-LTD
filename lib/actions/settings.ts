@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { requireStaff } from "@/lib/auth/require-staff"
 
 export interface CompanyProfileInput {
   company_name: string
@@ -16,7 +16,7 @@ export interface CompanyProfileInput {
 }
 
 export async function updateCompanyProfile(input: CompanyProfileInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const {
     data: { user },
   } = await supabase.auth.getUser()
