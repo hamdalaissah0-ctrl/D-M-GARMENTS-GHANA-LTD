@@ -84,8 +84,14 @@ supabase/
 
 ## Status
 
-This is an early-stage build. Shipped so far: public homepage, catalogue browsing (category
-+ product detail), the full RFQ submission flow with file upload (verified end-to-end against
-the live database and Edge Functions), and a working contact form. **Not yet built**: staff
-authentication, the admin/CRM dashboard, quotes, WhatsApp Cloud API integration, AI features,
-and SEO/analytics instrumentation beyond the basics (sitemap, robots, metadata).
+The repository includes the public website, catalogue and quotation-request flow,
+contact form, request tracking, staff authentication and recovery, admin/CRM pages,
+quotations, content management, analytics and error-monitoring integrations.
+See `docs/IMPLEMENTATION-STATUS.md` for historical verification and limitations;
+the presence of source code is not proof that deployment configuration is current.
+
+The online storefront is the next expansion. It will distinguish products available
+for direct purchase from custom manufacturing that requires a quotation. Paid checkout,
+cart, inventory reservations and payment reconciliation are planned, not live.
+See [the storefront delivery plan](docs/STOREFRONT-DELIVERY-PLAN.md).
+WhatsApp remains a manual-link integration, and AI features remain deferred.

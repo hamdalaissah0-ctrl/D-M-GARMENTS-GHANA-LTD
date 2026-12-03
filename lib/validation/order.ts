@@ -4,7 +4,7 @@ export const orderItemSchema = z.object({
   product_id: z.string().uuid().optional(),
   product_name: z.string().min(1, "Product name is required"),
   product_description: z.string().optional(),
-  quantity: z.coerce.number().int().positive("Quantity must be at least 1"),
+  quantity: z.coerce.number().int().max(1_000_000).positive("Quantity must be at least 1"),
 })
 
 export const orderRequestSchema = z.object({
@@ -14,7 +14,7 @@ export const orderRequestSchema = z.object({
   email: z.string().trim().email("Enter a valid email").optional().or(z.literal("")),
   company_name: z.string().trim().optional(),
   location: z.string().trim().optional(),
-  items: z.array(orderItemSchema).min(1, "Add at least one item"),
+  items: z.array(orderItemSchema).min(1, "Add at least one item").max(20, "Submit up to 20 items per request"),
   customer_description: z
     .string()
     .trim()

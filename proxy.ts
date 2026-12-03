@@ -40,6 +40,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isLoginRoute && user) {
+    const { data: profile } = await supabase.from("profiles").select("active").eq("id", user.id).maybeSingle()
+    if (!profile?.active) return supabaseResponse
     const url = request.nextUrl.clone()
     url.pathname = "/admin"
     url.search = ""

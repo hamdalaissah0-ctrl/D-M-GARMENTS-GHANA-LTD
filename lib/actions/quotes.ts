@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { requireStaff } from "@/lib/auth/require-staff"
 import type { TablesUpdate } from "@/types/database"
 
 export interface QuoteItemInput {
@@ -17,11 +17,7 @@ export async function createQuote(
   validityDays: number,
   notes: string | null
 ) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
+  const { supabase, userId } = await requireStaff()
 
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price, 0)
 
@@ -34,7 +30,7 @@ export async function createQuote(
       total: subtotal,
       validity_days: validityDays,
       notes,
-      created_by: user.id,
+      created_by: userId,
     })
     .select("id")
     .single()
@@ -60,7 +56,7 @@ export async function createQuote(
 }
 
 export async function updateQuoteStatus(quoteId: string, status: "draft" | "sent" | "accepted" | "rejected" | "expired") {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff()
   const payload: TablesUpdate<"quotes"> = { status }
   if (status === "sent") payload.sent_at = new Date().toISOString()
   if (status === "accepted") payload.accepted_at = new Date().toISOString()

@@ -9,9 +9,7 @@ test("homepage renders the hero, services, and no fabricated testimonial content
   // No minimum order quantity is a confirmed fact from company_profile — must appear somewhere.
   await expect(page.getByText(/no minimum order/i).first()).toBeVisible()
 
-  // The testimonials section must never show fabricated content when empty —
-  // the honest "nothing here is fabricated" framing must always be present.
-  await expect(page.getByText(/nothing here is fabricated/i)).toBeVisible()
+  await expect(page.getByText(/nothing here is fabricated/i)).toHaveCount(0)
 })
 
 test("homepage has valid Organization JSON-LD with no fabricated fields", async ({ page }) => {

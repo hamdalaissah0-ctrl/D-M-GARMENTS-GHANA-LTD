@@ -1,5 +1,16 @@
 # D&M Garments — Approved Asset / Library Manifest
 
+## Mobile/motion review — 2 December 2026
+
+See MOBILE-MOTION-EXECUTION-PLAN.md for the evaluated interaction list and
+source hashes. Magic UI Blur Fade and Magic Card were downloaded as reference
+text files under research-assets/magicui with the upstream MIT notice. They
+are not imported or installed. Aceternity free cards and Motion accessibility
+guidance were researched; no Pro component or paid asset was purchased.
+
+The implemented SuccessMark and revised ScrollReveal use local SVG/CSS and
+native Web Animations, respectively. No animation dependency is added.
+
 Per the controlled-build spec adopted 2026-10-16. Do not add a library or asset source outside this list without logging the reason in `DECISIONS.md` first.
 
 ```

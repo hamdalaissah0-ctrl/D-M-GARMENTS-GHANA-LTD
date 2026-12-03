@@ -24,7 +24,7 @@ export default function AboutSectionOne() {
           <div className="-mx-4 flex flex-wrap items-center">
             <div className="w-full px-4 lg:w-1/2">
               <SectionTitle
-                title="A manufacturing business, not a storefront"
+                title="Garment manufacturing, with your brand in mind."
                 paragraph="We manufacture hospitality, corporate, workwear, PPE and branded clothing — with embroidery, DTF printing and branding handled in-house."
                 mb="44px"
               />

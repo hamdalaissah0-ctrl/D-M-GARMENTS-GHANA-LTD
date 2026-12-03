@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 const STATIC_ROUTES = [
   "",
   "/products",
+  "/shop",
   "/services",
   "/industries",
   "/portfolio",

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
+import { AddToRequest } from "@/components/store/basket"
 import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
@@ -14,11 +15,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ category: string; product: string }>
 }): Promise<Metadata> {
-  const { product: slug } = await params
+  const { product: slug, category } = await params
   const supabase = await createClient()
   const { data: product } = await supabase
     .from("products")
-    .select("name, seo_title, seo_description, short_description")
+    .select("name, seo_title, seo_description, short_description, categories!inner(slug,status)")
+    .eq("categories.slug", category)
+    .eq("categories.status", "published")
     .eq("slug", slug)
     .eq("status", "active")
     .single()
@@ -36,13 +39,15 @@ export default async function ProductPage({
 }: {
   params: Promise<{ category: string; product: string }>
 }) {
-  const { product: slug } = await params
+  const { product: slug, category } = await params
   const supabase = await createClient()
   const company = await getCompanyProfile()
 
   const { data: product } = await supabase
     .from("products")
-    .select("*")
+    .select("*, categories!inner(slug,status)")
+    .eq("categories.slug", category)
+    .eq("categories.status", "published")
     .eq("slug", slug)
     .eq("status", "active")
     .single()
@@ -71,8 +76,8 @@ export default async function ProductPage({
           <div>
             {!images || images.length === 0 ? (
               <ContentRequired
-                title="Product photography required"
-                description="Images will appear here once supplied by D&M."
+                title={product.name}
+                description="Contact the workshop for garment samples."
               />
             ) : (
               <div className="grid grid-cols-2 gap-3">
@@ -98,7 +103,7 @@ export default async function ProductPage({
                 {product.name}
               </h1>
               <p className="mt-3 text-muted-foreground">
-                {product.description ?? product.short_description ?? "Content required"}
+                {product.description ?? product.short_description ?? ""}
               </p>
             </div>
 
@@ -127,7 +132,8 @@ export default async function ProductPage({
               </div>
             )}
 
-            <Button size="lg" nativeButton={false} render={<Link href="/order">Request This Product</Link>} />
+            <AddToRequest id={product.id} name={product.name} />
+            <Button size="lg" nativeButton={false} render={<Link href={{ pathname: "/order", query: { product: product.name } }}>Request This Product</Link>} />
           </div>
         </div>
       </main>

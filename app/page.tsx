@@ -61,7 +61,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
       />
       <SiteHeader phone={company?.phone_primary} />
       <main className="flex-1">
@@ -100,19 +100,19 @@ export default async function HomePage() {
               </div>
             </div>
           ) : (
-            <div className="mt-10 flex gap-5 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8">
+            <div className="mx-auto mt-10 grid max-w-7xl grid-cols-1 gap-5 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
               {categories.map((category) => (
                 <Link
                   key={category.id}
                   href={`/products/${category.slug}`}
-                  className="group relative aspect-square w-64 shrink-0 overflow-hidden rounded-2xl border border-border shadow-sm transition-shadow hover:shadow-lg"
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border shadow-sm transition-shadow hover:shadow-lg"
                 >
                   {category.image_url ? (
                     <Image
                       src={category.image_url}
                       alt={category.name}
                       fill
-                      sizes="256px"
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
@@ -121,7 +121,7 @@ export default async function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-4">
                     <p className="text-base font-semibold text-white">{category.name}</p>
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-white/75">
+                    <span className="mt-1 inline-flex items-center gap-1 text-sm text-white/90">
                       View Samples <ArrowUpRight className="size-3" />
                     </span>
                   </div>
@@ -173,7 +173,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <Testimonials testimonials={testimonials} />
+        {testimonials.length > 0 && <Testimonials testimonials={testimonials} />}
 
         <VideoTeaser videos={videos} />
 

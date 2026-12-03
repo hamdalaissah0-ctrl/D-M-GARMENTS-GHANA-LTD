@@ -29,6 +29,9 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(nextConfig, {
+  // Keep build verification local: no build telemetry or source-map uploads.
+  telemetry: false,
+  sourcemaps: { disable: true },
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   // No SENTRY_AUTH_TOKEN yet, so source map upload is skipped (stack traces

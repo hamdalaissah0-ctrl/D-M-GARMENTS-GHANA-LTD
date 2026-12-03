@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { requireStaff } from "@/lib/auth/require-staff"
 import type { Database } from "@/types/database"
 
 type ContentStatus = Database["public"]["Enums"]["content_status"]
@@ -18,7 +18,7 @@ export interface TestimonialInput {
 }
 
 export async function upsertTestimonial(input: TestimonialInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const payload = {
     customer_name: input.customer_name,
     company_name: input.company_name,
@@ -37,7 +37,7 @@ export async function upsertTestimonial(input: TestimonialInput) {
 }
 
 export async function deleteTestimonial(id: string) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("testimonials").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/content")
@@ -55,7 +55,7 @@ export interface FaqInput {
 }
 
 export async function upsertFaq(input: FaqInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const payload = {
     question: input.question,
     answer: input.answer,
@@ -73,7 +73,7 @@ export async function upsertFaq(input: FaqInput) {
 }
 
 export async function deleteFaq(id: string) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("faqs").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/content")
@@ -94,7 +94,7 @@ export interface PortfolioInput {
 }
 
 export async function upsertPortfolioProject(input: PortfolioInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const payload = {
     title: input.title,
     industry: input.industry,
@@ -143,7 +143,7 @@ export async function upsertPortfolioProject(input: PortfolioInput) {
 }
 
 export async function deletePortfolioProject(id: string) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("portfolio_projects").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/content")
@@ -167,7 +167,7 @@ export interface PortfolioVideoInput {
 }
 
 export async function upsertPortfolioVideo(input: PortfolioVideoInput) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const payload = {
     title: input.title,
     description: input.description,
@@ -192,7 +192,7 @@ export async function upsertPortfolioVideo(input: PortfolioVideoInput) {
 }
 
 export async function deletePortfolioVideo(id: string) {
-  const supabase = await createClient()
+  const { supabase } = await requireStaff(true)
   const { error } = await supabase.from("portfolio_videos").delete().eq("id", id)
   if (error) throw new Error(error.message)
   revalidatePath("/admin/content")
