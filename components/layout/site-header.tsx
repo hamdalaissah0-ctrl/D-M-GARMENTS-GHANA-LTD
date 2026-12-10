@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type MouseEvent } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, X, Home, Shirt, Images, Info, Mail, Phone } from "lucide-react"
@@ -9,6 +9,7 @@ import { LogoMark } from "@/components/layout/logo-mark"
 const NAV_LINKS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/products", label: "Services", icon: Shirt },
+  { href: "/shop", label: "Catalogue", icon: Shirt },
   { href: "/portfolio", label: "Portfolio", icon: Images },
   { href: "/about", label: "About", icon: Info },
   { href: "/contact", label: "Contact", icon: Mail },
@@ -17,18 +18,33 @@ const NAV_LINKS = [
 export function SiteHeader({ phone }: { phone?: string | null } = {}) {
   const [navbarOpen, setNavbarOpen] = useState(false)
   const pathname = usePathname()
+  const menuButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    document.body.style.overflow = navbarOpen ? "hidden" : ""
+    const previousOverflow = document.body.style.overflow
+    if (navbarOpen) document.body.style.overflow = "hidden"
+    const desktop = window.matchMedia("(min-width: 1024px)")
+    const closeOnDesktop = () => { if (desktop.matches) setNavbarOpen(false) }
+    desktop.addEventListener("change", closeOnDesktop)
+    closeOnDesktop()
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setNavbarOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    if (navbarOpen) document.addEventListener("keydown", handleEscape)
     return () => {
-      document.body.style.overflow = ""
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener("keydown", handleEscape)
+      desktop.removeEventListener("change", closeOnDesktop)
     }
   }, [navbarOpen])
 
   function handleHomeClick(e: MouseEvent) {
     if (pathname === "/") {
       e.preventDefault()
-      window.scrollTo({ top: 0, behavior: "smooth" })
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
     }
   }
 
@@ -42,13 +58,14 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href
             return (
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 onClick={link.href === "/" ? handleHomeClick : undefined}
                 className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
                   active ? "bg-accent text-primary" : "text-muted-foreground hover:text-foreground"
@@ -79,16 +96,20 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
         </div>
 
         <button
+          type="button"
+          ref={menuButton}
           onClick={() => setNavbarOpen((v) => !v)}
           aria-label="Toggle menu"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-foreground lg:hidden"
+          aria-expanded={navbarOpen}
+          aria-controls={navbarOpen ? "mobile-navigation" : undefined}
+          className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground lg:hidden"
         >
           {navbarOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
       {navbarOpen && (
-        <nav className="mx-auto mt-2 max-w-6xl rounded-3xl border border-border/70 bg-white p-4 shadow-lg lg:hidden">
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className="mx-auto mt-2 max-w-6xl max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-3xl border border-border/70 bg-white p-4 shadow-lg lg:hidden">
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
               const active = pathname === link.href
@@ -96,6 +117,7 @@ export function SiteHeader({ phone }: { phone?: string | null } = {}) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={active ? "page" : undefined}
                     onClick={(e) => {
                       setNavbarOpen(false)
                       if (link.href === "/") handleHomeClick(e)

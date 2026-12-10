@@ -18,7 +18,7 @@ import { LogoMark } from "@/components/layout/logo-mark"
 import { cn } from "cn"
 import type { Profile } from "@/lib/supabase/queries"
 
-const NAV_ITEMS = [
+export const ADMIN_NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
@@ -46,12 +46,13 @@ export function AdminSidebar({ profile }: { profile: Profile }) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {NAV_ITEMS.filter((item) => !item.minRole || isAdmin).map((item) => {
+        {ADMIN_NAV_ITEMS.filter((item) => !item.minRole || isAdmin).map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href)
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                 active

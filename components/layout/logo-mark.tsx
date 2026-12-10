@@ -1,7 +1,7 @@
 import Image from "next/image"
 
 const LOGO_URL =
-  "https://otscslkmvhunzlxfrqse.supabase.co/storage/v1/object/public/media/branding/dm-logo.png"
+  "/branding/dm-logo.webp"
 
 export function LogoMark({ className, alt }: { className?: string; alt?: string }) {
   return (

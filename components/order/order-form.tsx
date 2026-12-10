@@ -6,7 +6,8 @@ import { track } from "@vercel/analytics"
 import { useFieldArray, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus, Trash2, UploadCloud, Loader2, CheckCircle2 } from "lucide-react"
+import { Plus, Trash2, UploadCloud, Loader2 } from "lucide-react"
+import { SuccessMark } from "@/components/shared/success-mark"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -32,12 +33,17 @@ import {
 } from "@/lib/supabase/upload"
 import { TurnstileWidget } from "@/components/shared/turnstile-widget"
 
-export function OrderForm() {
+export function OrderForm({ productName = "", initialItems, onReceived }: {
+  productName?: string
+  initialItems?: { product_name: string; product_description: string; quantity: number }[]
+  onReceived?: () => void
+}) {
   const idempotencyKey = useMemo(() => crypto.randomUUID(), [])
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([])
   const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState<{ orderNumber: string } | null>(null)
+  const [challengeAttempt, setChallengeAttempt] = useState(0)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   const form = useForm<OrderRequestFormInput, unknown, OrderRequestInput>({
@@ -49,7 +55,7 @@ export function OrderForm() {
       email: "",
       company_name: "",
       location: "",
-      items: [{ product_name: "", product_description: "", quantity: 1 }],
+      items: initialItems ?? [{ product_name: productName, product_description: "", quantity: 1 }],
       customer_description: "",
       preferred_deadline: "",
       delivery_location: "",
@@ -132,7 +138,11 @@ export function OrderForm() {
         throw new Error(data.error ?? "Submission failed")
       }
 
+      if (typeof data.order_number !== "string" || !data.order_number.trim()) {
+        throw new Error("We could not confirm your request. Please retry with the same details.")
+      }
       setResult({ orderNumber: data.order_number })
+      onReceived?.()
       track("order_submitted", { source: "full_rfq_form", item_count: values.items.length })
     } catch (err) {
       toast.error(
@@ -140,8 +150,9 @@ export function OrderForm() {
           ? err.message
           : "We couldn't submit your request right now. Your information has not been lost — please try again or contact D&M directly."
       )
-      setTurnstileToken(null)
     } finally {
+      setTurnstileToken(null)
+      setChallengeAttempt((attempt) => attempt + 1)
       setSubmitting(false)
     }
   }
@@ -149,8 +160,8 @@ export function OrderForm() {
   if (result) {
     return (
       <Card className="mx-auto max-w-xl">
-        <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <CheckCircle2 className="size-10 text-primary" />
+        <CardContent role="status" aria-live="polite" className="flex flex-col items-center gap-4 py-12 text-center">
+          <SuccessMark className="size-14 text-primary" />
           <h2 className="text-xl font-semibold text-foreground">
             Your request has been received.
           </h2>
@@ -158,7 +169,7 @@ export function OrderForm() {
             Request number: <span className="font-medium text-foreground">{result.orderNumber}</span>
           </p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Our team will review your request and contact you using the details you provided.
+            Our team will review your request and contact you using the details you provided. No payment has been taken.
           </p>
           <Link href="/track" className="text-sm font-medium text-primary hover:underline">
             Track your request status
@@ -407,7 +418,7 @@ export function OrderForm() {
           </div>
         </section>
 
-        <TurnstileWidget onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
+        <TurnstileWidget key={challengeAttempt} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
 
         <Button
           type="submit"

@@ -1557,6 +1557,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_staff_quote: {
+        Args: { p_order: string; p_items: Json; p_validity: number; p_notes: string | null }
+        Returns: string
+      }
+      change_staff_quote_status: {
+        Args: { p_quote: string; p_status: Database["public"]["Enums"]["quote_status"] }
+        Returns: string
+      }
       check_rate_limit: {
         Args: {
           p_bucket_key: string

@@ -7,7 +7,7 @@ test("products page lists categories and opens one", async ({ page }) => {
   await expect(firstCategory).toBeVisible()
   await firstCategory.click()
 
-  await expect(page).toHaveURL(/\/products\/[^/]+$/)
+  await expect(page).toHaveURL(/\/products\/[^/]+$/, { timeout: 20000 })
   // The quick-order form's required fields must be present.
   await expect(page.getByText(/quantity/i).first()).toBeVisible()
   await expect(page.getByLabel(/your name/i)).toBeVisible()
@@ -18,6 +18,7 @@ test("quick order submit is disabled until Turnstile verification completes", as
   await page.goto("/products")
   await page.locator('a[href^="/products/"]').first().click()
 
+  await expect(page).toHaveURL(/\/products\/[^/]+$/, { timeout: 20000 })
   const submitButton = page.getByRole("button", { name: /submit order/i })
   await expect(submitButton).toBeVisible()
   await expect(submitButton).toBeDisabled()

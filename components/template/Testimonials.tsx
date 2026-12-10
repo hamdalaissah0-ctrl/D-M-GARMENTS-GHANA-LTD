@@ -11,7 +11,7 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
       <div className="container">
         <SectionTitle
           title="Why Businesses Choose D&M"
-          paragraph="Real feedback from real D&M customers — nothing here is fabricated."
+          paragraph="What customers say about their garments and working with our team."
           center
         />
 

@@ -1,11 +1,12 @@
 // Weekly data backup for the free-tier Supabase project. Schema is already
 // version-controlled via supabase/migrations/*.sql — this captures row data
-// as JSON via the REST API (no Docker/pg_dump needed, works in any CI runner
+// through paginated REST reads and writes an encrypted archive (works in a runner
 // with just the project URL + service-role key). See docs/DECISIONS.md.
 //
 // Usage: SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/backup-data.mjs
 
-import { mkdir, writeFile, readdir, rm } from "node:fs/promises"
+import { sealBackup, openBackup } from "./backup-archive.mjs"
+import { mkdir, writeFile, readdir, rename, rm } from "node:fs/promises"
 import path from "node:path"
 
 const SUPABASE_URL = process.env.SUPABASE_URL
@@ -18,7 +19,7 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 
 // Business data worth restoring from. Deliberately excludes tables that are
 // pure operational noise and regenerate themselves (rate_limit_events,
-// audit_logs, notification_events, *_status_history) to keep backups small
+// audit_logs and notification_events) to keep backups small
 // and focused on what you'd actually need to recover.
 const TABLES = [
   "company_profile",
@@ -38,6 +39,7 @@ const TABLES = [
   "order_files",
   "order_notes",
   "order_assignments",
+  "order_status_history",
   "quotes",
   "quote_items",
   "communications",
@@ -46,6 +48,7 @@ const TABLES = [
   "testimonials",
   "portfolio_projects",
   "portfolio_images",
+  "portfolio_videos",
   "blog_posts",
   "seo_pages",
   "redirects",
@@ -56,16 +59,23 @@ const TABLES = [
 const KEEP_LAST_N_BACKUPS = 8 // ~2 months of weekly snapshots
 
 async function fetchAllRows(table) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-    headers: {
-      apikey: SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${SERVICE_ROLE_KEY}`,
-    },
-  })
-  if (!res.ok) {
-    throw new Error(`Failed to fetch ${table}: ${res.status} ${await res.text()}`)
+  const rows = []
+  const pageSize = 500
+  const key = table === "site_settings" ? "key" : "id"
+  while (true) {
+    const url = new URL("/rest/v1/" + table, SUPABASE_URL)
+    url.searchParams.set("select", "*")
+    url.searchParams.set("order", key + ".asc")
+    url.searchParams.set("limit", String(pageSize))
+    if (rows.length) url.searchParams.set(key, "gt." + rows.at(-1)[key])
+    const res = await fetch(url, { headers: {
+      apikey: SERVICE_ROLE_KEY, Authorization: "Bearer " + SERVICE_ROLE_KEY,
+    } })
+    if (!res.ok) throw new Error("Backup read failed for " + table + " (" + res.status + ")")
+    const batch = await res.json()
+    if (!batch.length) return rows
+    rows.push(...batch)
   }
-  return res.json()
 }
 
 async function pruneOldBackups(backupsRoot) {
@@ -84,14 +94,21 @@ async function main() {
   const outDir = path.join(backupsRoot, timestamp)
   await mkdir(outDir, { recursive: true })
 
+  const tables = {}
   let totalRows = 0
   for (const table of TABLES) {
     const rows = await fetchAllRows(table)
+    tables[table] = rows
     totalRows += rows.length
-    await writeFile(path.join(outDir, `${table}.json`), JSON.stringify(rows, null, 2))
-    console.log(`  ${table}: ${rows.length} rows`)
+    console.log(table + ": " + rows.length + " rows")
   }
-
+  const payload = Buffer.from(JSON.stringify({ format: 1, capturedAt: new Date().toISOString(), tables }))
+  const secret = process.env.DM_BACKUP_KEY || SERVICE_ROLE_KEY
+  const archive = sealBackup(payload, secret)
+  if (!openBackup(archive, secret).equals(payload)) throw new Error("Backup recovery check failed")
+  const tempFile = path.join(outDir, "records.tmp")
+  await writeFile(tempFile, archive, { mode: 0o600 })
+  await rename(tempFile, path.join(outDir, "records.dmbackup"))
   await pruneOldBackups(backupsRoot)
   console.log(`Backup complete: ${timestamp} (${totalRows} total rows across ${TABLES.length} tables)`)
 }

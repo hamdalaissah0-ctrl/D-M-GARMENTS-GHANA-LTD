@@ -10,8 +10,8 @@ test("contact form submit is disabled until Turnstile verification completes", a
 
 test("contact page phone and email are real clickable links", async ({ page }) => {
   await page.goto("/contact")
-  const phoneLink = page.locator('a[href^="tel:"]').first()
-  const emailLink = page.locator('a[href^="mailto:"]').first()
+  const phoneLink = page.locator('main a[href^="tel:"]').first()
+  const emailLink = page.locator('main a[href^="mailto:"]').first()
   await expect(phoneLink).toBeVisible()
   await expect(emailLink).toBeVisible()
 })

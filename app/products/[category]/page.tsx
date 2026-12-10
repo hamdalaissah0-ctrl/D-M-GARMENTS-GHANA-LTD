@@ -51,7 +51,7 @@ export default async function CategoryPage({
                 {category.name}
               </h1>
               <p className="mt-3 text-muted-foreground">
-                {category.description ?? "Content required"}
+                {category.description ?? ""}
               </p>
 
               <div className="mt-8 border-t border-border pt-8">
