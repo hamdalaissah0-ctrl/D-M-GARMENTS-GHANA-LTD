@@ -196,3 +196,53 @@
     color: transparent;
   }
 }
+
+/* Accra workshop: ink, paper and the two production-floor photographs. */
+.workshop-hero {background:#143c31;color:#faf7ec;overflow:hidden}
+.workshop-spread {max-width:94rem;margin:auto;padding:clamp(2rem,5vw,5.5rem) clamp(1.25rem,5vw,6rem);display:grid;gap:2.2rem;align-items:center}
+.workshop-kicker {font:600 .73rem/1.5 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.workshop-intro h1,.service-directory h2,.workshop-shop h1 {font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.06em}
+.workshop-intro h1 {margin:1.25rem 0;font-size:clamp(3.1rem,6.4vw,6.7rem);line-height:.98}
+.workshop-intro em {color:#c6df89}
+.workshop-summary {max-width:29rem;line-height:1.6;color:#e0e8de}
+.workshop-actions,.workshop-contact {display:flex;align-items:center;flex-wrap:wrap;gap:.7rem 1.25rem}
+.workshop-actions {margin-top:1.6rem}
+.workshop-actions a,.service-brief a {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;font-weight:600}
+.workshop-actions a:first-child {background:#d3ec97;color:#153b30;padding:.65rem 1.1rem}
+.workshop-actions a:hover,.service-brief a:hover,.workshop-contact a:hover {text-decoration:underline;text-underline-offset:.25rem}
+.workshop-contact {margin-top:1.5rem;color:#d1decf;font-size:.8rem}
+.workshop-contact a {padding:.7rem 0}
+.workshop-plates {display:grid;grid-template-columns:1.6fr 1fr;align-items:end;gap:.65rem}
+.workshop-plates figure {position:relative;overflow:hidden;isolation:isolate}
+.workshop-print {aspect-ratio:4/5}
+.workshop-thread {aspect-ratio:3/5;margin-bottom:8%}
+.workshop-plates img {object-fit:cover}
+.workshop-plates figcaption {position:absolute;bottom:0;left:0;background:#143c31;color:white;padding:.35rem .55rem;font:500 .68rem/1.5 ui-monospace,monospace}
+.service-directory {max-width:86rem;margin:auto;display:grid;gap:1.7rem;padding:clamp(2.5rem,6vw,6rem) clamp(1rem,4vw,4rem);color:#18392f;background:#f7f5ed}
+.service-directory h2 {font-size:clamp(2.5rem,4.7vw,5rem);line-height:1.02;margin:.8rem 0}
+.service-register {border-top:2px solid #274c3f}
+.service-register details {border-bottom:1px solid #a8b4a7}
+.service-register summary {display:flex;align-items:center;justify-content:space-between;gap:.75rem;cursor:pointer;padding:.9rem 0;font-size:clamp(1.05rem,1.8vw,1.55rem);font-weight:550;list-style:none}
+.service-register summary::-webkit-details-marker {display:none}
+.service-register summary span {font:300 1.5rem/1 sans-serif}
+.service-register details[open] summary span {transform:rotate(45deg)}
+.service-brief {padding:0 1.8rem .8rem 0;max-width:42rem}
+.service-brief p {color:#43594f;line-height:1.6}
+.workshop-shop h1 {line-height:1;font-size:clamp(3.3rem,7vw,7rem)}
+.garment-rack li a > div {border-radius:0;aspect-ratio:5/4;background:#f5f3eb}
+@media(min-width:850px){.workshop-spread {grid-template-columns:.96fr 1.04fr}.service-directory {grid-template-columns:.7fr 1fr}.garment-rack li:nth-child(even){padding-top:3rem}}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes workshop-rise {from{opacity:.1;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .workshop-intro,.workshop-plates,.service-register details[open] .service-brief {animation:workshop-rise .45s ease-out both}
+  .workshop-plates {animation-delay:.09s}
+  .service-register summary span,.workshop-actions svg,.garment-rack img {transition:transform .32s ease-out}
+  .workshop-actions a:hover svg {transform:translate(2px,-2px)}
+  .garment-rack a:is(:hover,:focus-visible) img {transform:scale(1.035)}
+}
+
+.service-photo {width:9rem;height:6.5rem;object-fit:cover;margin-bottom:.8rem}
+
+.service-brief .swatch-credit,.stitch-reference a {display:block;font-size:.75rem;font-weight:500;min-height:0;color:#43594f}
+.swatch-credit {margin:.55rem 0}
+.stitch-reference {margin:.6rem 0;display:flex;align-items:center;gap:.8rem}
+.stitch-reference img {width:4.8rem;height:4.8rem;object-fit:contain}

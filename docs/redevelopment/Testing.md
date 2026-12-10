@@ -18,3 +18,11 @@ The encrypted record-backup format passed a fixture round trip, wrong-key reject
 ## Release candidate b5e958e, 10 December
 
 The optimized build passed. The final Playwright checkout, navigation and forms suite passed 34 tests across desktop and mobile with two intentionally viewport-specific skips. A separate authenticated staging run opened eleven admin routes, navigated mobile Messages and opened the first staged order. A disposable admin profile was removed after this check. An additional mobile checkout submitted four garments to the hosted staging Edge function, received DM-2026-000002 and cleared the list after the acknowledgement. The browser harness supplied Cloudflare's published staging token and forwarded the actual Edge response. The prior protected Vercel preview served its three tested optimized catalogue images successfully. The release dependency lock reported zero production-package advisories in npm audit --omit=dev.
+
+## 10 December follow-up
+
+A staging record archive containing 23 rows across the 32 business tables was encrypted, reopened and reconstructed in temporary PostgreSQL tables. The rehearsal checked row values, unique and check constraints, and relationships between archived tables. The transaction rolled back. Auth identities, object bytes and external references remain outside this drill. To repeat with an authorized archive, run the following on a trusted recovery host with the capture key in its environment and a migrated disposable database selected by libpq.
+
+    node scripts/rehearse-record-backup.mjs /secure/records.dmbackup | psql -X -v ON_ERROR_STOP=1
+
+Keep the generated SQL private because it carries the decrypted records. All eight scheduled backup executions from October 18 through December 6 failed. The December 6 runner reported that its Supabase URL and service-role environment requirements were unmet. Route future captures to the approved private repository. Production password recovery reached the website form but Supabase returned HTTP 500 while sending mail. A delivery receipt is outstanding.

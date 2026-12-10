@@ -5,6 +5,7 @@
 //
 // Usage: SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/backup-data.mjs
 
+import { TABLES } from "./backup-tables.mjs"
 import { sealBackup, openBackup } from "./backup-archive.mjs"
 import { mkdir, writeFile, readdir, rename, rm } from "node:fs/promises"
 import path from "node:path"
@@ -21,41 +22,6 @@ if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
 // pure operational noise and regenerate themselves (rate_limit_events,
 // audit_logs and notification_events) to keep backups small
 // and focused on what you'd actually need to recover.
-const TABLES = [
-  "company_profile",
-  "site_settings",
-  "customers",
-  "customer_contacts",
-  "categories",
-  "category_images",
-  "products",
-  "product_images",
-  "product_options",
-  "product_features",
-  "services",
-  "industries",
-  "orders",
-  "order_items",
-  "order_files",
-  "order_notes",
-  "order_assignments",
-  "order_status_history",
-  "quotes",
-  "quote_items",
-  "communications",
-  "pages",
-  "faqs",
-  "testimonials",
-  "portfolio_projects",
-  "portfolio_images",
-  "portfolio_videos",
-  "blog_posts",
-  "seo_pages",
-  "redirects",
-  "contact_submissions",
-  "profiles",
-]
-
 const KEEP_LAST_N_BACKUPS = 8 // ~2 months of weekly snapshots
 
 async function fetchAllRows(table) {
