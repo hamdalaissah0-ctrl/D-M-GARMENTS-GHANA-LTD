@@ -88,7 +88,9 @@ function isValidBody(body: unknown): body is SubmitOrderBody {
         f.storage_path.includes("..") ||
         typeof f.original_filename !== "string" ||
         typeof f.mime_type !== "string" ||
-        typeof f.size_bytes !== "number"
+        typeof f.size_bytes !== "number" || !Number.isSafeInteger(f.size_bytes) ||
+        f.size_bytes <= 0 || f.size_bytes > 15 * 1024 * 1024 ||
+        !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(f.mime_type)
       ) {
         return false
       }
@@ -149,20 +151,9 @@ Deno.serve(async (req) => {
     )
   }
 
-  const { data, error } = await supabase.rpc("submit_order_request", {
-    p_idempotency_key: body.idempotency_key,
-    p_full_name: body.full_name,
-    p_phone: body.phone,
-    p_whatsapp_phone: body.whatsapp_phone ?? null,
-    p_email: body.email ?? null,
-    p_company_name: body.company_name ?? null,
-    p_location: body.location ?? null,
-    p_items: body.items,
-    p_customer_description: body.customer_description ?? null,
-    p_preferred_deadline: body.preferred_deadline ?? null,
-    p_delivery_location: body.delivery_location ?? null,
-    p_source: "website",
-  })
+  const request = { ...body }
+  delete request.turnstile_token
+  const { data, error } = await supabase.rpc("submit_workshop_request", { p_request: request })
 
   if (error) {
     console.error("submit_order_request failed", error)
@@ -173,21 +164,6 @@ Deno.serve(async (req) => {
   }
 
   const result = Array.isArray(data) ? data[0] : data
-
-  if (body.uploaded_files && body.uploaded_files.length > 0) {
-    const { error: filesError } = await supabase.from("order_files").insert(
-      body.uploaded_files.map((f) => ({
-        order_id: result.order_id,
-        storage_path: f.storage_path,
-        original_filename: f.original_filename,
-        mime_type: f.mime_type,
-        size_bytes: f.size_bytes,
-      }))
-    )
-    if (filesError) {
-      console.error("order_files insert failed", filesError)
-    }
-  }
 
   // Best-effort SMS notify — failure here must never fail the order itself.
   try {
@@ -203,6 +179,10 @@ Deno.serve(async (req) => {
         const payload = event.payload as { order_number?: string; customer_name?: string }
         const message = `NEW D&M ORDER\nOrder: ${payload.order_number}\nCustomer: ${payload.customer_name}\nPhone: ${body.phone}\nItems: ${body.items.length}\nSubmitted: ${new Date().toISOString()}`
 
+        const { data: claimed } = await supabase.from("notification_events")
+          .update({ status: "retrying", last_attempt_at: new Date().toISOString() })
+          .eq("id", event.id).eq("status", "pending").select("id").maybeSingle()
+        if (!claimed) continue
         const result2 = await provider.sendSMS(event.recipient, message)
 
         await supabase

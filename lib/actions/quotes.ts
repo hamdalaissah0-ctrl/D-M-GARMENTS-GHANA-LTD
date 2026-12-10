@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { requireStaff } from "@/lib/auth/require-staff"
-import type { TablesUpdate } from "@/types/database"
 
 export interface QuoteItemInput {
   description: string
@@ -17,63 +16,25 @@ export async function createQuote(
   validityDays: number,
   notes: string | null
 ) {
-  const { supabase, userId } = await requireStaff()
-
-  const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price, 0)
-
-  const { data: quote, error } = await supabase
-    .from("quotes")
-    .insert({
-      order_id: orderId,
-      status: "draft",
-      subtotal,
-      total: subtotal,
-      validity_days: validityDays,
-      notes,
-      created_by: userId,
-    })
-    .select("id")
-    .single()
-
-  if (error) throw new Error(error.message)
-
-  const { error: itemsError } = await supabase.from("quote_items").insert(
-    items.map((item, index) => ({
-      quote_id: quote.id,
-      description: item.description,
-      quantity: item.quantity,
-      unit_price: item.unit_price,
-      line_total: item.quantity * item.unit_price,
-      sort_order: index,
-    }))
-  )
-
-  if (itemsError) throw new Error(itemsError.message)
+  const { supabase } = await requireStaff()
+  const { data: quoteId, error } = await supabase.rpc("create_staff_quote", {
+    p_order: orderId, p_items: items.map(item => ({ ...item })), p_validity: validityDays, p_notes: notes,
+  })
+  if (error || !quoteId) throw new Error(error?.message ?? "Could not create quotation.")
 
   revalidatePath(`/admin/orders/${orderId}`)
   revalidatePath("/admin/quotes")
-  redirect(`/admin/quotes/${quote.id}`)
+  redirect(`/admin/quotes/${quoteId}`)
 }
 
 export async function updateQuoteStatus(quoteId: string, status: "draft" | "sent" | "accepted" | "rejected" | "expired") {
   const { supabase } = await requireStaff()
-  const payload: TablesUpdate<"quotes"> = { status }
-  if (status === "sent") payload.sent_at = new Date().toISOString()
-  if (status === "accepted") payload.accepted_at = new Date().toISOString()
-
-  const { data: quote, error } = await supabase
-    .from("quotes")
-    .update(payload)
-    .eq("id", quoteId)
-    .select("order_id")
-    .single()
-
+  const { data: orderId, error } = await supabase.rpc("change_staff_quote_status", {
+    p_quote: quoteId, p_status: status,
+  })
   if (error) throw new Error(error.message)
-
-  if (status === "accepted" && quote) {
-    await supabase.from("orders").update({ status: "approved" }).eq("id", quote.order_id)
-  }
-
+  revalidatePath(`/admin/orders/${orderId}`)
+  revalidatePath("/admin/orders")
   revalidatePath(`/admin/quotes/${quoteId}`)
   revalidatePath("/admin/quotes")
 }

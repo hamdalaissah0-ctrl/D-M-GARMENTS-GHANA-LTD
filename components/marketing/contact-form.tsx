@@ -66,10 +66,11 @@ export function ContactForm() {
           }),
         }
       )
+      const data = await res.json()
       if (!res.ok) {
-        const data = await res.json()
         throw new Error(data.error ?? "Submission failed")
       }
+      if (typeof data.id !== "string" || !data.id.trim()) throw new Error("The workshop could not confirm receipt. Please try again.")
       setSent(true)
       track("contact_submitted")
     } catch (err) {
