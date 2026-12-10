@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test"
 test("products page lists categories and opens one", async ({ page }) => {
   await page.goto("/products")
 
-  const firstCategory = page.locator('a[href^="/products/"]').first()
+  const firstCategory = page.getByRole("region", {name:"Collections"}).getByRole("link").first()
   await expect(firstCategory).toBeVisible()
   await firstCategory.click()
 
@@ -16,7 +16,7 @@ test("products page lists categories and opens one", async ({ page }) => {
 
 test("quick order submit is disabled until Turnstile verification completes", async ({ page }) => {
   await page.goto("/products")
-  await page.locator('a[href^="/products/"]').first().click()
+  await page.getByRole("region", {name:"Collections"}).getByRole("link").first().click()
 
   await expect(page).toHaveURL(/\/products\/[^/]+$/, { timeout: 20000 })
   const submitButton = page.getByRole("button", { name: /submit order/i })

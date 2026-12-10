@@ -21,13 +21,13 @@ test("garment selection carries through checkout without payment", async ({ page
 test("empty checkout offers a catalogue route", async ({ page }) => {
   await page.goto("/checkout")
   await expect(page.getByRole("heading", { name: "Your list is empty" })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Browse the garment catalogue" })).toHaveAttribute("href", "/shop")
+  await expect(page.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop")
 })
 
 test("catalogue search preserves the search and offers recovery", async ({ page }) => {
   await page.goto("/shop")
   await page.getByLabel("Search garments").fill("no-such-dm-garment-qa")
-  await page.getByRole("button", { name: "Search catalogue" }).click()
+  await page.getByRole("button", { name: "Search shop" }).click()
   await expect(page.getByRole("heading", { name: "No matching garments" })).toBeVisible()
   await page.getByRole("link", { name: "View all garments" }).click()
   await expect(page.getByLabel("Search garments")).toHaveValue("")

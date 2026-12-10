@@ -12,7 +12,7 @@ export default function NotFound() {
         </h1>
         <div className="flex flex-wrap justify-center gap-3">
           <Button nativeButton={false} render={<Link href="/">Go Home</Link>} />
-          <Button variant="outline" nativeButton={false} render={<Link href="/products">Browse Products</Link>} />
+          <Button variant="outline" nativeButton={false} render={<Link href="/shop">Visit the shop</Link>} />
           <Button variant="outline" nativeButton={false} render={<Link href="/order">Request a Quote</Link>} />
           <Button variant="outline" nativeButton={false} render={<Link href="/contact">Contact D&amp;M</Link>} />
         </div>

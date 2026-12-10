@@ -68,7 +68,7 @@ export function FeaturedVideo({ video }: { video: PortfolioVideo }) {
 
         <div className="mt-6 flex justify-center">
           <Link
-            href="/products"
+            href="/services"
             className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
           >
             Explore Our Services <ArrowRight className="size-4" />

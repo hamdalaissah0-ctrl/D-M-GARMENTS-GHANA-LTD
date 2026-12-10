@@ -5,7 +5,7 @@ test("desktop nav links reach the right pages", async ({ page, isMobile }) => {
   await page.goto("/")
 
   await page.getByRole("link", { name: "Services", exact: true }).first().click()
-  await expect(page).toHaveURL(/\/products$/)
+  await expect(page).toHaveURL(/\/services$/)
 
   await page.goto("/")
   await page.getByRole("link", { name: "Portfolio", exact: true }).first().click()

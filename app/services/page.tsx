@@ -1,58 +1,9 @@
-import type { Metadata } from "next"
-import { Sparkles } from "lucide-react"
-import { PageShell } from "@/components/marketing/page-shell"
-import { ContentRequired } from "@/components/marketing/content-required"
-import { Card, CardContent } from "@/components/ui/card"
-import { createClient } from "@/lib/supabase/server"
+import { SiteHeader } from "@/components/layout/site-header"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { ServiceDirectory } from "@/components/marketing/service-directory"
 import { getCompanyProfile } from "@/lib/supabase/queries"
-
-export const metadata: Metadata = {
-  title: "Services",
-  description: "Manufacturing services offered by D&M Garments Ghana Limited.",
-}
-
+export const metadata = { title:"Manufacturing & branding services", description:"Explore D&M's uniforms, PPE, embroidery, DTF transfers, fabric printing, promotional branding and printed exercise books." }
 export default async function ServicesPage() {
-  const supabase = await createClient()
-  const company = await getCompanyProfile()
-  const { data: services } = await supabase
-    .from("services")
-    .select("*")
-    .eq("status", "published")
-    .order("sort_order", { ascending: true })
-
-  return (
-    <PageShell company={company} title="Services">
-      {!services || services.length === 0 ? (
-        <ContentRequired
-          title="No services published yet"
-          description="Services will appear here once added in the admin CMS."
-        />
-      ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, i) => {
-            const filled = i % 3 === 1
-            return (
-              <Card key={service.id} className={filled ? "bg-brand-panel text-white" : ""}>
-                <CardContent className="p-6">
-                  <span
-                    className={`flex size-11 items-center justify-center rounded-xl ${
-                      filled ? "bg-white/10 text-white" : "bg-brand-cta text-white"
-                    }`}
-                  >
-                    <Sparkles className="size-5" />
-                  </span>
-                  <p className={`mt-4 font-semibold ${filled ? "text-white" : "text-foreground"}`}>
-                    {service.name}
-                  </p>
-                  <p className={`mt-1.5 text-sm line-clamp-3 ${filled ? "text-white/70" : "text-muted-foreground"}`}>
-                    {service.description ?? "Content required"}
-                  </p>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-      )}
-    </PageShell>
-  )
+  const company=await getCompanyProfile()
+  return <><SiteHeader/><main className="dm-wrap dm-page"><header className="dm-page-title"><h1>Our services</h1><p>Choose a finish, garment or printed item. Our Accra team will review your artwork, quantities and specifications.</p></header><ServiceDirectory/></main><SiteFooter company={company}/></>
 }

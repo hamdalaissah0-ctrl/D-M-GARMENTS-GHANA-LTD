@@ -33,11 +33,11 @@ test("favicon is the real D&M logo, not the default Next.js icon", async ({ page
 })
 
 test("workshop services open a matching quote brief", async ({ page }) => {
-  await page.goto("/products")
-  const directory = page.getByRole("region", { name: /what do you have in mind/i })
+  await page.goto("/services")
+  const directory = page.locator("main")
   for (const name of ["Uniforms & workwear", "PPE & reflective clothing", "Embroidery",
     "DTF transfers", "Fabric printing", "Promotional branding", "Exercise book printing"]) {
-    await directory.locator("summary").filter({ hasText: name }).click()
+    await expect(directory.getByRole("heading", { name, exact: true })).toBeVisible()
     const request = directory.getByRole("link", { name: "Request " + name.toLowerCase(), exact: true })
     await expect(request).toBeVisible()
     expect(new URL(await request.getAttribute("href") ?? "", page.url()).searchParams.get("product")).toBe(name)
