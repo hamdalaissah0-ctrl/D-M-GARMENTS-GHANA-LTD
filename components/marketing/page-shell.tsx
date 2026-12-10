@@ -22,8 +22,8 @@ export function PageShell({
   return (
     <>
       <SiteHeader phone={company?.phone_primary} />
-      <main className="flex-1 bg-secondary/20">
-        <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+      <main className="flex-1 bg-white">
+        <div className="dm-wrap pt-5">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 hover:text-primary">
               <ArrowLeft aria-hidden="true" className="size-3.5" /> Home
@@ -32,10 +32,10 @@ export function PageShell({
             <span aria-current="page" className="text-foreground">{title}</span>
           </nav>
         </div>
-        <div className="mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            {eyebrow && <SectionEyebrow className="mx-auto">{eyebrow}</SectionEyebrow>}
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <div className="dm-wrap pt-4 pb-16">
+          <div className="mb-9 max-w-3xl">
+            {eyebrow && <SectionEyebrow >{eyebrow}</SectionEyebrow>}
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
               {title}
             </h1>
             {description && (

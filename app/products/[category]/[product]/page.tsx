@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
+import { productPhoto } from "@/lib/product-photo"
 import { AddToRequest } from "@/components/store/basket"
 import { Button } from "@/components/ui/button"
 import { SiteHeader } from "@/components/layout/site-header"
@@ -84,7 +85,7 @@ export default async function ProductPage({
                 {images.map((img, i) => (
                   <div key={img.id} className="relative aspect-square w-full overflow-hidden rounded-lg">
                     <Image
-                      src={img.storage_path}
+                      src={productPhoto(img.storage_path)}
                       alt={img.alt_text ?? product.name}
                       fill
                       sizes="(min-width: 1024px) 25vw, 50vw"

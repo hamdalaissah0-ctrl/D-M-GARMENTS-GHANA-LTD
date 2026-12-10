@@ -7,7 +7,7 @@ import { PageTransition } from "@/components/marketing/page-transition"
 import "./globals.css"
 
 const inter = Inter({
-  variable: "--font-sans",
+  variable: "--font-dm-inter",
   subsets: ["latin"],
 })
 

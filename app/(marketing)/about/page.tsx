@@ -46,7 +46,7 @@ export default async function AboutPage() {
             <p>From choosing sizes and colours to adding your organisation&apos;s identity, we work with you to define the details of your order. For custom projects, our team reviews your requirements and prepares a quotation before production begins.</p>
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/products" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">Explore our services</Link>
+            <Link href="/services" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">Explore our services</Link>
             <Link href="/contact" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent">Talk to our team</Link>
           </div>
         </div>

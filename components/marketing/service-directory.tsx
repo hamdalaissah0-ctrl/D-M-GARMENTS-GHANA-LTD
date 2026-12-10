@@ -2,33 +2,22 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
-const media = "https://otscslkmvhunzlxfrqse.supabase.co/storage/v1/object/public/media/categories"
-
-const services = [
-  ["Uniforms & workwear", "School sets, hospitality uniforms and clothing for staff. Share the roles, sizes and colours you need.", media + "/school-uniforms.png"],
-  ["PPE & reflective clothing", "Request reflective garments for your crew. Include site requirements and any applicable standards in your brief.", media + "/reflective-uniforms.png"],
-  ["Embroidery", "Add a stitched name, crest or logo to uniforms and caps. Share your artwork and preferred placement.", "/branding/embroidery-workshop.webp"],
-  ["DTF transfers", "Print full-colour artwork on T-shirts, polos and other garments. Include the print size and quantity.", "/branding/dtf-workshop.webp"],
-  ["Fabric printing", "Bring a repeat pattern or custom motif. Tell us the fabric, dimensions and finished use.", "/branding/printed-textile.webp"],
-  ["Promotional branding", "Request branded caps, merchandise or UV printing. Include the item, artwork and event date.", media + "/customized-caps.png"],
-  ["Exercise book printing", "Request branded exercise books for a school or organisation. Specify cover artwork, page count and quantity.", media + "/exercise-books.png"],
+export const services = [
+  { name:"Uniforms & workwear", slug:"uniforms", photo:"/store/school-green.webp", alt:"D&M school uniform with green trim", copy:"School sets, hospitality uniforms and corporate clothing, cut to your team's sizes.", reference:"https://www.pinterest.com/pinkyclaua/school-in-ghana/" },
+  { name:"PPE & reflective clothing", slug:"ppe", photo:"/store/ppe.webp", alt:"High-visibility work vest with reflective bands", copy:"Workwear and reflective garments for site crews. Include your site specifications when you enquire.", reference:"https://www.pinterest.com/carhartt/women-at-work-spring-2026/" },
+  { name:"Embroidery", slug:"embroidery", photo:"/branding/embroidery-workshop.webp", alt:"A D&M operator guiding fabric under the needle", copy:"Names, crests and logos stitched onto shirts, caps and uniforms.", reference:"https://www.pinterest.com/cooperhewitt/duro-olowu-selects/" },
+  { name:"DTF transfers", slug:"dtf", photo:"/branding/dtf-workshop.webp", alt:"D&M's operator beside a printer and a roll of printed artwork", copy:"Full-colour artwork transferred onto garments, from a small chest mark to a full back print.", reference:"https://www.pinterest.com/transferexpress/heat-presses/" },
+  { name:"Fabric printing", slug:"fabric", photo:"/branding/printed-textile.webp", alt:"Textile pattern reference from the Cooper Hewitt collection", copy:"Repeat patterns and custom motifs for fabric. Send the artwork, fabric type and dimensions.", reference:"https://www.pinterest.com/spoonflower/the-riviera-collection/" },
+  { name:"Promotional branding", slug:"branding", photo:"/store/caps.webp", alt:"D&M cap samples in red, orange and blue", copy:"Customised caps, printed polos and branded merchandise for campaigns and events.", reference:"https://www.pinterest.com/4imprint/branded-apparel/" },
+  { name:"Exercise book printing", slug:"books", photo:"/store/books.webp", alt:"Customisable printed exercise book cover", copy:"Exercise books with your school or organisation on the cover. Specify your page count and quantity.", reference:"https://www.pinterest.com/fieldnotesbrand/field-notes-products/" },
 ] as const
 
 export function ServiceDirectory() {
-  return <section className="service-directory" aria-labelledby="workshop-services">
-    <header><p className="workshop-kicker">Workshop services</p><h2 id="workshop-services">What do you<br /><em>have in mind?</em></h2></header>
-    <div className="service-register">{services.map(([name, brief, photo]) =>
-      <details key={name} name="workshop-service">
-        <summary>{name}<span aria-hidden="true">+</span></summary>
-        <div className="service-brief">{photo && <Image src={photo} width={168} height={125} alt="" className="service-photo" sizes="168px" />}<p>{brief}</p>
-          {name === "Fabric printing" && <a className="swatch-credit" href="https://www.pinterest.com/cooperhewitt/duro-olowu-selects/">Pattern reference · Cooper Hewitt, Duro Olowu Selects ↗</a>}
-          <Link href={{ pathname: "/order", query: { product: name } }}>Request {name.toLowerCase()} <ArrowUpRight size={16} /></Link>
-          {name === "Embroidery" && <figure className="stitch-reference">
-            <Image src="/branding/embroidered-sampler.webp" alt="Embroidered floral border and central figure from the Cooper Hewitt collection" width={116} height={98} />
-            <figcaption><a href="https://www.pinterest.com/cooperhewitt/duro-olowu-selects/">Stitch reference · Cooper Hewitt ↗</a></figcaption>
-          </figure>}
-        </div>
-      </details>
-    )}</div>
-  </section>
+  return <div className="dm-service-grid">{services.map(s=><article key={s.slug} id={s.slug} className="dm-service-card">
+    <Link className={'dm-service-photo photo-'+s.slug} href={{pathname:"/order",query:{product:s.name}}} aria-label={'Request '+s.name.toLowerCase()}>
+      <Image src={s.photo} alt={s.alt} fill sizes="(min-width:1000px) 30vw, (min-width:650px) 46vw, 94vw"/>
+    </Link><h2>{s.name}</h2><p>{s.copy}</p><div className="dm-card-links">
+      <Link href={{pathname:"/order",query:{product:s.name}}}>Get a quote <ArrowUpRight size={15}/></Link>
+      <a href={s.reference} aria-label={s.name+" design reference on Pinterest"}>Design reference <ArrowUpRight size={14}/></a>
+    </div></article>)}</div>
 }

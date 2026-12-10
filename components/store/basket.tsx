@@ -42,7 +42,7 @@ function SavedBasket({ checkout }: { checkout: boolean }) {
     catch { setError("Your browser could not save that change.") }
   }
   if (error || !lines) return <div role="alert">{error || "Your browser could not open this request list."} <Link className="underline" href="/order">Start a custom request</Link></div>
-  if (!lines.length) return <div className="space-y-4"><h2 className="text-xl font-medium">Your list is empty</h2><Link href="/shop" className="text-primary underline">Browse the garment catalogue</Link></div>
+  if (!lines.length) return <div className="space-y-4"><h2 className="text-xl font-medium">Your list is empty</h2><Link href="/shop" className="text-primary underline">Browse the shop</Link></div>
   if (checkout) return <OrderForm initialItems={lines.map(line => ({ product_name: line.name, product_description: "", quantity: line.quantity }))}
     onReceived={() => { try { saveBasket([]) } catch { /* The submitted order already has its reference. */ } }} />
   return <div className="mx-auto max-w-3xl">

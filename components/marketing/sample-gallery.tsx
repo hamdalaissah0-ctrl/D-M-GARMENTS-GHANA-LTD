@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import { productPhoto } from "@/lib/product-photo"
 import { cn } from "cn"
 
 export function SampleGallery({
@@ -21,7 +22,7 @@ export function SampleGallery({
         {images.map((img, i) => (
           <Image
             key={img.storage_path}
-            src={img.storage_path}
+            src={productPhoto(img.storage_path)}
             alt={img.alt_text ?? `${alt} sample ${i + 1}`}
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
@@ -49,7 +50,7 @@ export function SampleGallery({
               )}
             >
               <Image
-                src={img.storage_path}
+                src={productPhoto(img.storage_path)}
                 alt=""
                 width={64}
                 height={64}
