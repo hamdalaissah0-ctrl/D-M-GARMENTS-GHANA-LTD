@@ -19,16 +19,16 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {cards.map(({ label, value, icon: Icon, href }) => (
           <Link key={label} href={href}>
             <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between">
                   <span className="flex size-10 items-center justify-center rounded-lg bg-brand-cta text-white">
                     <Icon className="size-5" />
                   </span>
-                  <span className="text-3xl font-bold text-foreground">{value}</span>
+                  <span className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">{value}</span>
                 </div>
                 <p className="mt-3 text-sm font-medium text-muted-foreground">{label}</p>
               </CardContent>

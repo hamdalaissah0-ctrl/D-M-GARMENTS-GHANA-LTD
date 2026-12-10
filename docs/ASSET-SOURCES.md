@@ -63,3 +63,5 @@ TESTING
 6. Illustrations only where photography doesn't make sense
 
 Never caption a stock photo as "our factory," "our team," "our machines," or "our customer."
+
+The local header logo and homepage photograph derive from D&M's published media/branding/dm-logo.png and hero-banner.jpg assets in the existing Supabase media bucket. The logo is resized to 240px maximum and encoded in WebP. The workshop photograph retains the supplied JPEG.

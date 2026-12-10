@@ -22,8 +22,7 @@ export default function Hero({
             Uniforms for the people <span className="text-primary">behind your business.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            Uniforms and branded garments for the people who make your business work.
-            {" "}{company?.company_name ?? "D&M Garments Ghana Limited"} brings garment manufacturing, embroidery and printing together.
+            Explore school uniforms, workwear and branded clothing from our Accra workshop. Choose your garments and tell us the sizes, colours and finishing your team needs.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/shop" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90">

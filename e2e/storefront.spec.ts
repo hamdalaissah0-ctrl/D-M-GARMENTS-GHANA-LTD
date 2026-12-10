@@ -5,6 +5,7 @@ test("garment selection carries through checkout without payment", async ({ page
   const product = page.locator('main li a[href^="/products/"]').first()
   await expect(product).toBeVisible()
   await product.click()
+  await expect(page).toHaveURL(/\/products\/[^/]+\/[^/]+$/, { timeout: 20000 })
   const name = await page.locator("h1").innerText()
   await page.getByRole("button", { name: "Add to request list" }).click()
   await page.getByRole("link", { name: "View request list" }).click()

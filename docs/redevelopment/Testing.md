@@ -12,3 +12,5 @@
 | Pre-release counts | Production had 0 customers, 0 requests, 0 order files and 3 staff profiles at the December 10 check. |
 
 Hosted staging customer requests persisted on the staging backend only. Real SMS delivery, live password recovery mail and all authenticated admin screens have not been individually verified by these checks.
+
+The encrypted record-backup format passed a fixture round trip, wrong-key rejection and tamper rejection. The backup reads ordered pages, includes status history and portfolio videos, and writes only an authenticated encrypted archive after verifying it can decrypt. Preserve the encryption secret (DM_BACKUP_KEY when explicitly set, otherwise the service-role credential used for that capture) separately before rotating credentials. File metadata backups do not include private file bytes or Auth users.

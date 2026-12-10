@@ -67,7 +67,7 @@ export default async function HomePage() {
       <main className="flex-1">
         <Hero
           company={company}
-          imageUrl="https://otscslkmvhunzlxfrqse.supabase.co/storage/v1/object/public/media/branding/hero-banner.jpg"
+          imageUrl="/branding/workshop.jpg"
         />
         <Features />
         <AboutSectionOne />
