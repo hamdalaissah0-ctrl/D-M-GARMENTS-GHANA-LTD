@@ -10,7 +10,7 @@ import { ScrollReveal } from "@/components/marketing/scroll-reveal"
 import { SectionEyebrow } from "@/components/marketing/section-eyebrow"
 import { VideoTeaser } from "@/components/marketing/video-teaser"
 import Hero from "@/components/template/Hero"
-import Features from "@/components/template/Features"
+import { ServiceDirectory } from "@/components/marketing/service-directory"
 import AboutSectionOne from "@/components/template/AboutSectionOne"
 import AboutSectionTwo from "@/components/template/AboutSectionTwo"
 import Testimonials from "@/components/template/Testimonials"
@@ -65,11 +65,8 @@ export default async function HomePage() {
       />
       <SiteHeader phone={company?.phone_primary} />
       <main className="flex-1">
-        <Hero
-          company={company}
-          imageUrl="/branding/workshop.jpg"
-        />
-        <Features />
+        <Hero company={company} />
+        <ServiceDirectory />
         <AboutSectionOne />
 
         <MissionVisionBanners />

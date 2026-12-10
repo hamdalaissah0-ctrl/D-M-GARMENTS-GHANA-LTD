@@ -1,3 +1,4 @@
+import { ServiceDirectory } from "@/components/marketing/service-directory"
 import type { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
@@ -23,6 +24,8 @@ export default async function ProductsPage() {
       title="Our Services"
       description="Tap a service to view samples, choose your size and quantity, and submit your request."
     >
+      <ServiceDirectory />
+      <h2 className="mb-5 text-3xl font-semibold">Browse samples</h2>
       {categories.length === 0 ? (
         <ContentRequired
           title="Catalogue not published yet"

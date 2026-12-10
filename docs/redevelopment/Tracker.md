@@ -9,3 +9,7 @@
 | Recovery | Versioned application, old Edge source, additive migrations and a separate staging project | Provider backup retention and a full project restore drill have not been verified |
 
 The approved workflow is order placement followed by staff contact. Online payment is deferred. Staging uses the D&M organization and was quoted at $0/month. Production customer records were not copied into staging.
+
+The service directory covers uniforms, PPE, machine embroidery, DTF transfers, fabric printing, promotional branding and exercise books. The two workshop photographs come from D&M. The stitch and pattern references come from Cooper Hewitt’s Duro Olowu Selects Pinterest board and carry source links beside the images. The release uses native expandable service briefs and motion-aware transitions.
+
+The owner authorized a private GitHub repository for production archives. GitHub account sign-in is pending. Preserve the encryption key separately from the archive. The staging record rehearsal passed. Live SMS awaits a designated number, and the production recovery mailer returned an error.

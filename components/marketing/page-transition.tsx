@@ -9,7 +9,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <div
       key={pathname}
-      className="flex min-h-full flex-1 flex-col animate-in fade-in slide-in-from-bottom-2 duration-300 ease-out"
+      className="flex min-h-full flex-1 flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 ease-out"
     >
       {children}
     </div>
