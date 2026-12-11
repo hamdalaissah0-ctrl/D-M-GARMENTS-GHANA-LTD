@@ -6,6 +6,9 @@ import { productPhoto } from "@/lib/product-photo"
 import { AddToRequest } from "./basket"
 
 const covers: Record<string, string> = {
+  "printed-polo": "polo-cover",
+  "branded-cap": "cap-cover",
+  "school-exercise-book": "books-cover",
   "nurse-scrub-set": "scrubs-flyer",
   "bib-apron": "apron-flyer",
   "school-pe-kit": "pe-cover",

@@ -108,3 +108,18 @@
 .dm-market-order :is(button,input) { min-height:42px; }
 .dm-market-order p:empty { display:none; }
 @media(max-width:760px){.dm-market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem .75rem}.dm-shop-cover{display:block}.dm-shop-cover a{margin-top:1rem}.dm-market-order input{width:3.5rem}}
+
+.dm-service-flyer { display:block; overflow:hidden; background:#084b30; border-radius:6px; }
+.dm-service-flyer h2 { display:flex; align-items:center; min-height:3.7rem; margin:0; padding:.75rem 1rem; color:#f8ed66; }
+.dm-service-flyer .dm-service-photo { aspect-ratio:3/2; }
+.dm-service-price { display:flex; align-items:center; justify-content:space-between; padding:.55rem 1rem; color:#113d2b; background:#f4edcc; font-size:.88rem; font-weight:600; }
+.dm-service-flyer + p { margin-top:.8rem; }
+.dm-service-back,.dm-service-brief a { display:inline-flex;align-items:center;gap:.5rem;min-height:44px; }
+.dm-service-back { margin-bottom:.6rem; }
+.dm-sample-section h2,.dm-service-brief h2 { font-size:clamp(1.4rem,2.5vw,2.2rem);font-weight:600;letter-spacing:-.04em; }
+.dm-sample-section p,.dm-service-brief p { color:#4a554e;line-height:1.6;max-width:65ch;margin:.5rem 0 1rem; }
+.dm-samples { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.8rem,3vw,2rem); }
+.dm-samples img { width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#f5f1ea; }
+.dm-samples figcaption { padding:.65rem 0;font-size:.95rem; }
+.dm-service-brief { margin-top:2rem;padding-top:1.5rem;border-top:1px solid #d4ddd3; }
+@media(max-width:520px){.dm-samples{grid-template-columns:1fr}.dm-service-flyer h2{min-height:3.2rem}}
