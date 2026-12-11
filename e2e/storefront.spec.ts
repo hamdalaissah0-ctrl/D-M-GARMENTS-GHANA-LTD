@@ -37,7 +37,7 @@ test("catalogue search preserves the search and offers recovery", async ({ page 
 test("featured uniforms can be ordered in the chosen quantity", async ({ page }) => {
   await page.goto("/#shop")
   const shop = page.locator("#shop")
-  for (const name of ["Nurse scrub set", "Bib apron", "School PE kit", "Reflective work uniform"]) {
+  for (const name of ["Nurse scrub uniform", "Bib apron", "School PE kit", "Reflective work uniform"]) {
     const card = shop.getByRole("listitem").filter({has: page.getByRole("heading", {name, exact:true})})
     await expect(card).toBeVisible()
     await card.getByRole("img").scrollIntoViewIfNeeded()
@@ -53,4 +53,26 @@ test("featured uniforms can be ordered in the chosen quantity", async ({ page })
   await page.getByRole("link", {name:"Continue to order details"}).click()
   await expect(page.getByLabel("Product / Service")).toHaveValue("Bib apron")
   await expect(page.getByLabel("Quantity")).toHaveValue("8")
+})
+
+test("shop filters and upload controls match the catalogue", async ({ page }) => {
+  await page.goto("/shop?pricing=listed")
+  await expect(page.locator(".dm-results li")).toHaveCount(2)
+  await expect(page.locator(".dm-results")).toContainText("GH₵150 per unit")
+  await page.goto("/shop?category=school-uniforms")
+  await expect(page.locator(".dm-results li").first()).toBeVisible()
+  for (const link of await page.locator(".dm-results li .dm-market-link").all()) {
+    await expect(link).toHaveAttribute("href", /^\/products\/school-uniforms\//)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+  await page.getByRole("link",{name:"Custom order for this category"}).click()
+  await expect(page).toHaveURL(/\/products\/school-uniforms$/)
+  for (const url of [page.url(), "/order"]) {
+    await page.goto(url)
+    for(const label of ["Upload your logo","Upload reference designs"]) {
+      const input=page.getByLabel(label)
+      await expect(input).toHaveAttribute("multiple","")
+      await expect(input).toHaveAttribute("accept",/video\/mp4/)
+    }
+  }
 })

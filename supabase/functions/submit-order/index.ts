@@ -90,7 +90,7 @@ function isValidBody(body: unknown): body is SubmitOrderBody {
         typeof f.mime_type !== "string" ||
         typeof f.size_bytes !== "number" || !Number.isSafeInteger(f.size_bytes) ||
         f.size_bytes <= 0 || f.size_bytes > 15 * 1024 * 1024 ||
-        !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(f.mime_type)
+        !["image/jpeg", "image/png", "image/webp", "application/pdf", "video/mp4"].includes(f.mime_type)
       ) {
         return false
       }

@@ -17,6 +17,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { cn } from "cn"
+import type { UploadedFile } from "@/lib/supabase/upload"
+import { OrderArtwork } from "./order-artwork"
 import { TurnstileWidget } from "@/components/shared/turnstile-widget"
 import type { CompanyProfile } from "@/lib/supabase/queries"
 
@@ -30,6 +32,8 @@ export function QuickOrderForm({
   company: CompanyProfile | null
 }) {
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
+  const [files, setFiles] = useState<UploadedFile[]>([])
+  const [uploading, setUploading] = useState(false)
   const [size, setSize] = useState<string | null>(availableSizes[0] ?? null)
   const [quantity, setQuantity] = useState(50)
   const [details, setDetails] = useState("")
@@ -75,6 +79,7 @@ export function QuickOrderForm({
               },
             ],
             customer_description: [size ? `Size: ${size}` : null, details].filter(Boolean).join("\n"),
+            uploaded_files: files,
             turnstile_token: turnstileToken,
           }),
         }
@@ -84,6 +89,7 @@ export function QuickOrderForm({
       if (typeof data.order_number !== "string" || !data.order_number.trim()) {
         throw new Error("We could not confirm your request. Please retry with the same details.")
       }
+      setFiles([])
       setIdempotencyKey(crypto.randomUUID())
       setResult(data.order_number)
       track("order_submitted", { category: categoryName, quantity })
@@ -227,12 +233,13 @@ export function QuickOrderForm({
         </div>
       </div>
 
+      <OrderArtwork requestKey={idempotencyKey} files={files} setFiles={setFiles} busy={uploading} setBusy={setUploading} disabled={submitting}/>
       <TurnstileWidget key={challengeAttempt} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken(null)} />
 
       <Button
         size="lg"
         className="w-full bg-brand-cta text-white"
-        disabled={submitting || !turnstileToken}
+        disabled={uploading || submitting || !turnstileToken}
         onClick={handleSubmit}
       >
         {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
