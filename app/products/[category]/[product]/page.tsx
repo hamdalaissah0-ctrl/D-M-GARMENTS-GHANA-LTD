@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { productPhoto } from "@/lib/product-photo"
@@ -17,6 +17,7 @@ export async function generateMetadata({
   params: Promise<{ category: string; product: string }>
 }): Promise<Metadata> {
   const { product: slug, category } = await params
+  if (category === "school-uniforms" && slug === "school-shirt-shorts-navy-trim") permanentRedirect("/products/school-uniforms/school-shirt-shorts-green-trim")
   const supabase = await createClient()
   const { data: product } = await supabase
     .from("products")
@@ -41,6 +42,7 @@ export default async function ProductPage({
   params: Promise<{ category: string; product: string }>
 }) {
   const { product: slug, category } = await params
+  if (category === "school-uniforms" && slug === "school-shirt-shorts-navy-trim") permanentRedirect("/products/school-uniforms/school-shirt-shorts-green-trim")
   const supabase = await createClient()
   const company = await getCompanyProfile()
 

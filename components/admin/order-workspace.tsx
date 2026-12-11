@@ -186,7 +186,7 @@ export function OrderWorkspace({
         <Card>
           <CardContent className="p-5">
             <h2 className="font-semibold text-foreground">
-              Reference Files {files.length > 0 && `(${files.length})`}
+              Customer artwork {files.length > 0 && `(${files.length})`}
             </h2>
             {files.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">No files uploaded.</p>
@@ -199,7 +199,7 @@ export function OrderWorkspace({
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <FileText className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="truncate text-sm text-foreground">{file.original_filename}</span>
+                      <span className="truncate text-sm text-foreground">{file.storage_path.split("/")[2] === "logo" ? "Logo" : "Reference"} · {file.original_filename}</span>
                     </div>
                     {file.signedUrl && (
                       <a

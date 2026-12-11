@@ -6,7 +6,7 @@ import { track } from "@vercel/analytics"
 import { useFieldArray, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
-import { Plus, Trash2, UploadCloud, Loader2 } from "lucide-react"
+import { Plus, Trash2, Loader2 } from "lucide-react"
 import { SuccessMark } from "@/components/shared/success-mark"
 
 import { Button } from "@/components/ui/button"
@@ -26,11 +26,8 @@ import {
   type OrderRequestFormInput,
   type OrderRequestInput,
 } from "@/lib/validation/order"
-import {
-  uploadOrderReferenceFile,
-  validateFile,
-  type UploadedFile,
-} from "@/lib/supabase/upload"
+import type { UploadedFile } from "@/lib/supabase/upload"
+import { OrderArtwork } from "./order-artwork"
 import { TurnstileWidget } from "@/components/shared/turnstile-widget"
 
 export function OrderForm({ productName = "", initialItems, onReceived }: {
@@ -66,38 +63,6 @@ export function OrderForm({ productName = "", initialItems, onReceived }: {
     control: form.control,
     name: "items",
   })
-
-  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? [])
-    e.target.value = ""
-    if (files.length === 0) return
-
-    if (uploadedFiles.length + files.length > 10) {
-      toast.error("You can upload up to 10 files.")
-      return
-    }
-
-    for (const file of files) {
-      const validationError = validateFile(file)
-      if (validationError) {
-        toast.error(validationError)
-        continue
-      }
-      setUploading(true)
-      try {
-        const uploaded = await uploadOrderReferenceFile(idempotencyKey, file)
-        setUploadedFiles((prev) => [...prev, uploaded])
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Upload failed")
-      } finally {
-        setUploading(false)
-      }
-    }
-  }
-
-  function removeFile(path: string) {
-    setUploadedFiles((prev) => prev.filter((f) => f.storage_path !== path))
-  }
 
   async function onSubmit(values: OrderRequestInput) {
     if (!turnstileToken) {
@@ -286,53 +251,7 @@ export function OrderForm({ productName = "", initialItems, onReceived }: {
           />
         </section>
 
-        {/* Upload */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-foreground">Upload Reference Designs</h2>
-          <label
-            htmlFor="file-upload"
-            className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-secondary/30 px-6 py-10 text-center transition-colors hover:bg-secondary/50"
-          >
-            <UploadCloud className="size-6 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">
-              Drag and drop or click to upload JPG, PNG, WEBP or PDF (max 15 MB each)
-            </span>
-            <input
-              id="file-upload"
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              className="hidden"
-              onChange={handleFileSelect}
-            />
-          </label>
-          {uploading && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-4 animate-spin" /> Uploading...
-            </p>
-          )}
-          {uploadedFiles.length > 0 && (
-            <ul className="space-y-2">
-              {uploadedFiles.map((f) => (
-                <li
-                  key={f.storage_path}
-                  className="flex items-center justify-between rounded-md border border-border px-3 py-2 text-sm"
-                >
-                  <span className="truncate">{f.original_filename}</span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeFile(f.storage_path)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
+        <OrderArtwork requestKey={idempotencyKey} files={uploadedFiles} setFiles={setUploadedFiles} busy={uploading} setBusy={setUploading} disabled={submitting} />
         {/* Customer details */}
         <section className="space-y-4">
           <h2 className="text-lg font-semibold text-foreground">Your details</h2>

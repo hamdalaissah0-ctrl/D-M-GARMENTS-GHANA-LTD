@@ -33,9 +33,8 @@ export function ShopCollection({ products }: { products: ShopProduct[] }) {
     return <li key={product.id}>
       <Link href={'/products/' + product.categories.slug + '/' + product.slug} className="dm-market-link">
         {src && <Image src={src} width={640} height={640} sizes="(min-width:1000px) 30vw, 47vw" alt={product.name + " collection"} />}
-        <span>{product.categories.name}</span><h3>{product.name}</h3>
+        <strong className="dm-list-price">{product.short_description?.startsWith("GH₵") ? product.short_description : "Contact us for price"}</strong><h3>{product.name}</h3><span>{product.categories.name}</span>
       </Link>
-      <p>{product.short_description?.startsWith("GH₵") ? product.short_description : "Contact us for price"}</p>
       <AddToRequest id={product.id} name={product.name} compact />
     </li>
   })}</ul>

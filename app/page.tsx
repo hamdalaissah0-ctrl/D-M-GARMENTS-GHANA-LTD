@@ -32,6 +32,11 @@ export default async function HomePage() {
       />
       <SiteHeader />
       <main><Hero/>
+        <section className="dm-wrap dm-production" aria-label="Garment production">
+          <Image src="/branding/production-easy.webp" width={740} height={792} alt="We Make Garment Production easy! D&amp;M Garment" />
+          <div>{company?.no_moq && <article><h2>No Minimum Order</h2><p>Order one garment or outfit your whole team.</p></article>}
+          <article><h2>Full Customisation In-House</h2><p>Embroidery, DTF printing and branding handled under one roof.</p><Link href="/order">Send your design <ArrowUpRight size={16}/></Link></article></div>
+        </section>
         <section id="services" aria-labelledby="services-title" className="dm-wrap dm-home-services">
           <div className="dm-section-intro"><h2 id="services-title">Manufacturing &amp; branding services</h2><p>Choose the garment, print or finish you need. Each service has its own project enquiry form.</p>
             <Link href="/services" className="dm-text-link">View services <ArrowRight size={16}/></Link></div>
