@@ -552,6 +552,7 @@ export type Database = {
           last_attempt_at: string | null
           order_id: string | null
           payload: Json
+          provider_message_id: string | null
           recipient: string
           status: Database["public"]["Enums"]["notification_status"]
           template: string
@@ -565,6 +566,7 @@ export type Database = {
           id?: string
           last_attempt_at?: string | null
           order_id?: string | null
+          provider_message_id?: string | null
           payload?: Json
           recipient: string
           status?: Database["public"]["Enums"]["notification_status"]
@@ -579,6 +581,7 @@ export type Database = {
           id?: string
           last_attempt_at?: string | null
           order_id?: string | null
+          provider_message_id?: string | null
           payload?: Json
           recipient?: string
           status?: Database["public"]["Enums"]["notification_status"]

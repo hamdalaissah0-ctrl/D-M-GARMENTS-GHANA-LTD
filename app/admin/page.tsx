@@ -1,3 +1,4 @@
+import { notificationStatusLabels } from "@/lib/notification-status"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { OrderStatusBadge } from "@/components/admin/order-status-badge"
@@ -61,6 +62,9 @@ export default async function AdminDashboardPage() {
                       {order.customers?.full_name ?? "Unknown customer"}
                       {order.customers?.company_name ? ` · ${order.customers.company_name}` : ""}
                     </p>
+                    {order.notification_events.filter(event => event.channel === "sms" && event.template === "new_order_internal").map((event, index) => (
+                      <p key={index} className="mt-1 text-xs text-muted-foreground">Workshop SMS · {notificationStatusLabels[event.status]}</p>
+                    ))}
                   </div>
                   <OrderStatusBadge status={order.status as OrderStatus} />
                 </Link>

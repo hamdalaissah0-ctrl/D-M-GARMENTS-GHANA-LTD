@@ -106,10 +106,6 @@ export async function getCurrentStaffProfile(): Promise<Profile | null> {
   return data
 }
 
-export type OrderWithCustomer = Tables<"orders"> & {
-  customers: Pick<Tables<"customers">, "full_name" | "company_name" | "phone"> | null
-}
-
 export async function getAdminDashboardStats() {
   const supabase = await createClient()
 
@@ -126,6 +122,10 @@ export async function getAdminDashboardStats() {
     supabase.from("contact_submissions").select("id", { count: "exact", head: true }).eq("handled", false),
   ])
 
+  if ([newOrders, pendingFollowUps, quotesPending, inProduction, completed, newMessages].some(result => result.error)) {
+    throw new Error("Dashboard counts could not be loaded.")
+  }
+
   return {
     newOrders: newOrders.count ?? 0,
     pendingFollowUps: pendingFollowUps.count ?? 0,
@@ -136,14 +136,15 @@ export async function getAdminDashboardStats() {
   }
 }
 
-export async function getRecentOrders(limit = 8): Promise<OrderWithCustomer[]> {
+export async function getRecentOrders(limit = 8) {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("orders")
-    .select("*, customers(full_name, company_name, phone)")
+    .select("id,order_number,status,customers(full_name,company_name),notification_events(channel,status,template)")
     .order("created_at", { ascending: false })
     .limit(limit)
-  return (data as OrderWithCustomer[]) ?? []
+  if (error) throw new Error("Recent orders could not be loaded.")
+  return data ?? []
 }
 
 export async function getStaffProfiles(): Promise<Profile[]> {
@@ -172,7 +173,8 @@ export async function getOrdersList(filters: OrderListFilters) {
     query = query.eq("status", filters.status as never)
   }
 
-  const { data } = await query.limit(200)
+  const { data, error } = await query.limit(200)
+  if (error) throw new Error("Orders could not be loaded.")
   let rows = data ?? []
 
   if (filters.search) {
@@ -192,17 +194,8 @@ export async function getOrdersList(filters: OrderListFilters) {
 export async function getOrderDetail(orderId: string) {
   const supabase = await createClient()
 
-  const [
-    { data: order },
-    { data: items },
-    { data: files },
-    { data: notes },
-    { data: history },
-    { data: communications },
-    { data: notifications },
-  ] =
-    await Promise.all([
-      supabase.from("orders").select("*, customers(*)").eq("id", orderId).single(),
+  const results = await Promise.all([
+      supabase.from("orders").select("*, customers(*)").eq("id", orderId).maybeSingle(),
       supabase.from("order_items").select("*").eq("order_id", orderId).order("sort_order"),
       supabase.from("order_files").select("*").eq("order_id", orderId).order("uploaded_at"),
       supabase
@@ -227,6 +220,8 @@ export async function getOrderDetail(orderId: string) {
         .order("created_at", { ascending: false }),
     ])
 
+  if (results.some(result => result.error)) throw new Error("Order details could not be loaded.")
+  const [{ data: order }, { data: items }, { data: files }, { data: notes }, { data: history }, { data: communications }, { data: notifications }] = results
   if (!order) return null
 
   return {

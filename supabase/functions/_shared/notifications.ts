@@ -27,6 +27,7 @@ class ArkeselSmsProvider {
     try {
       const res = await fetch("https://sms.arkesel.com/api/v2/sms/send", {
         method: "POST",
+        signal: AbortSignal.timeout(8000),
         headers: {
           "api-key": this.apiKey,
           "Content-Type": "application/json",
