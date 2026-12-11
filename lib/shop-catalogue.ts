@@ -12,7 +12,7 @@ export async function shopProducts(search = "", page = 1, size = 12, featured = 
   if (filters.pricing === "quote") query = query.or("short_description.is.null,short_description.not.like.GH₵%")
   if (featured) query = query.eq("featured", true)
   if (search) query = query.ilike("name", "%" + search.replace(/[\\%_]/g, "\\$&") + "%")
-  return query.range((page - 1) * size, page * size)
+  return query.range((page - 1) * size, page * size - 1)
 }
 
 export type ShopProduct = NonNullable<Awaited<ReturnType<typeof shopProducts>>["data"]>[number]

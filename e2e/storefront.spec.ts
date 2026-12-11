@@ -60,8 +60,13 @@ test("shop filters and upload controls match the catalogue", async ({ page }) =>
   await expect(page.locator(".dm-results li")).toHaveCount(2)
   await expect(page.locator(".dm-results")).toContainText("GH₵150 per unit")
   await page.goto("/shop?category=school-uniforms")
-  await expect(page.locator(".dm-results li")).toHaveCount(1)
+  await expect(page.locator(".dm-results li").first()).toBeVisible()
+  for (const link of await page.locator(".dm-results li .dm-market-link").all()) {
+    await expect(link).toHaveAttribute("href", /^\/products\/school-uniforms\//)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
   await page.getByRole("link",{name:"Custom order for this category"}).click()
+  await expect(page).toHaveURL(/\/products\/school-uniforms$/)
   for (const url of [page.url(), "/order"]) {
     await page.goto(url)
     for(const label of ["Upload your logo","Upload reference designs"]) {
