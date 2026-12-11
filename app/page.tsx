@@ -29,17 +29,17 @@ export default async function HomePage() {
       />
       <SiteHeader />
       <main><Hero/>
-        <section className="dm-wrap dm-home-services">
-          <div className="dm-section-intro"><h2>What we make</h2><p>From staff clothing to branded stationery, every request starts with the details of your project.</p>
+        <section id="services" aria-labelledby="services-title" className="dm-wrap dm-home-services">
+          <div className="dm-section-intro"><h2 id="services-title">Manufacturing &amp; branding services</h2><p>Choose the garment, print or finish you need. Each service has its own project enquiry form.</p>
             <Link href="/services" className="dm-text-link">View services <ArrowRight size={16}/></Link></div>
           <div className="dm-index">{services.map(s=><Link key={s.slug} href={"/services#"+s.slug}><Image src={s.photo} alt="" width={72} height={56}/><span>{s.name}</span><ArrowUpRight size={19}/></Link>)}</div>
         </section>
         <section className="dm-shop-band"><div className="dm-wrap dm-shop-feature">
-          <div className="dm-feature-img"><Image src="/store/school-green.webp" alt="D&M school shirt and shorts set with green trim" fill sizes="(min-width:760px) 50vw, 100vw"/></div>
-          <div><h2>Shop uniforms</h2><p>Choose a garment, set your quantity and send your order. Our team will follow up with a quotation.</p>
-          <Link className="dm-action" href="/shop">Visit the shop <ArrowRight size={17}/></Link></div>
+          <div className="dm-feature-img"><Image src="/store/schoolwear-editorial.webp" alt="Schoolwear design mock-up of a white shirt with green piping and matching green shorts" fill sizes="(min-width:760px) 50vw, 100vw"/></div>
+          <div><h2>School uniforms</h2><p>Browse school shirts and matching shorts. Select a style and quantity, and our team will confirm the details with you.</p>
+          <Link className="dm-action" href="/shop">Browse the shop <ArrowRight size={17}/></Link></div>
         </div></section>
-        <section className="dm-wrap dm-contact-line"><div><h2>Have a custom brief?</h2><p>{company?.no_moq ? "No minimum order quantity. " : ""}Send your design, sizes and preferred deadline.</p></div><Link className="dm-action" href="/order">Request a quote <ArrowUpRight size={16}/></Link></section>
+        <section className="dm-wrap dm-contact-line"><div><h2>Planning a custom order?</h2><p>{company?.no_moq ? "No minimum order quantity. " : ""}Send your design, sizes and preferred deadline.</p></div><Link className="dm-action" href="/order">Request a quote <ArrowUpRight size={16}/></Link></section>
       </main><SiteFooter company={company}/></>
   )
 }
