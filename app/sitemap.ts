@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next"
 import { createClient } from "@/lib/supabase/server"
 
+import { services } from "@/lib/service-catalogue"
+
 const STATIC_ROUTES = [
+  ...services.map(service => "/services/" + service.slug),
   "",
   "/shop",
   "/services",

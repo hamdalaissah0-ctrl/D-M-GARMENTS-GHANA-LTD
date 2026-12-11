@@ -55,3 +55,23 @@ test("workshop services open a matching quote brief", async ({ page }) => {
   await directory.getByRole("link", { name: "Request exercise book printing" }).click()
   await expect(page.getByLabel("Product / Service")).toHaveValue("Exercise book printing")
 })
+
+test("every service opens a matched pair of samples and its own quote brief", async ({ page }) => {
+  await page.goto("/services")
+  const links = await page.locator(".dm-service-flyer").evaluateAll(items => items.map(a => (a as HTMLAnchorElement).href))
+  expect(new Set(links).size).toBe(7)
+  for (const href of links) {
+    await page.goto(href)
+    const name = await page.locator("h1").innerText()
+    const photos = page.locator(".dm-samples img")
+    await expect(photos).toHaveCount(2)
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded()
+      await photo.evaluate(el => (el as HTMLImageElement).decode())
+      const box = await photo.boundingBox()
+      expect(Math.abs(box!.width - box!.height)).toBeLessThan(2)
+    }
+    const url = await page.locator("main").getByRole("link", {name:"Request a quote"}).getAttribute("href")
+    expect(new URL(url!, page.url()).searchParams.get("product")).toBe(name)
+  }
+})
