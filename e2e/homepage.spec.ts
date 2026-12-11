@@ -7,9 +7,13 @@ test("homepage renders the hero, services, and no fabricated testimonial content
   await page.getByRole("link", { name: /explore our services/i }).click()
   await expect(page).toHaveURL(/#services$/)
   await expect(page.getByRole("heading", { name: "Manufacturing & branding services" })).toBeInViewport()
-  const schoolwear = page.getByRole("img", { name: /schoolwear design mock-up/i })
+  const gallery = page.getByRole("region", {name:"School uniform styles"})
+  const schoolwear = gallery.getByRole("img").first()
   await schoolwear.scrollIntoViewIfNeeded()
   await expect.poll(() => schoolwear.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await gallery.getByRole("button", {name:"Next uniform"}).click()
+  await expect(gallery.getByRole("button", {name:"Play slideshow"})).toBeVisible()
+  await expect(gallery.getByRole("img")).toHaveCount(1)
   await expect(page.getByRole("link", { name: /request a quote/i }).first()).toBeVisible()
 
   // No minimum order quantity is a confirmed fact from company_profile — must appear somewhere.
