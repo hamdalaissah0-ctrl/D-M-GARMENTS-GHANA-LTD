@@ -51,3 +51,31 @@
 @media(max-width:780px){.dm-footer-grid{grid-template-columns:1fr 1fr;gap:1.5rem}.dm-footer{padding-top:2.5rem}.dm-footer-end span{width:100%}}
 .dm-service-photo.photo-uniforms img{object-fit:contain;background:white}
 .dm-mobile-phone{display:block;margin-top:1rem;text-decoration:underline;text-underline-offset:4px}
+
+.dm-masthead { background: #123d2d; color: #faf9ee; }
+.dm-masthead-inner { max-width: 96rem; margin-inline: auto; display: grid; grid-template-columns: 46fr 54fr; }
+.dm-masthead-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(2rem, 5.5vw, 6rem); }
+.dm-masthead-copy h1 { margin: 0; font-size: clamp(3rem, 5.1vw, 5.7rem); line-height: .99; font-weight: 590; letter-spacing: -.06em; }
+.dm-masthead-copy h1 span { display: block; color: #c6d9b7; }
+.dm-masthead-copy p { max-width: 38ch; margin: 1.55rem 0 .75rem; font-size: clamp(.98rem, 1.2vw, 1.15rem); line-height: 1.55; color: #ecf1e6; }
+.dm-masthead-link { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; border-bottom: 1px solid #9bb69e; font-weight: 570; }
+.dm-workshop-cover { position: relative; min-height: clamp(340px, 35vw, 540px); overflow: hidden; isolation: isolate; }
+.dm-workshop-cover img { object-fit: cover; object-position: 50% 40%; }
+.dm-workshop-cover span { position: absolute; bottom: 1rem; right: 1rem; display: inline-flex; gap: .75rem; align-items: center; padding: .65rem .95rem; background: #fff; color: #122a1f; font-size: .875rem; }
+.dm-home-services { scroll-margin-top: 5rem; }
+.dm-shop-band { background: #f5f1e9; }
+.dm-feature-img { height: auto; aspect-ratio: 3/2; overflow: hidden; }
+.dm-feature-img img { object-fit: cover; }
+@media (max-width:760px) {
+  .dm-masthead-inner { grid-template-columns: 1fr; }
+  .dm-masthead-copy { padding: 2.2rem max(1rem, 5vw) 1.65rem; }
+  .dm-masthead-copy h1 { font-size: clamp(2.7rem, 9.4vw, 4.25rem); }
+  .dm-masthead-copy p { margin-top: 1rem; }
+  .dm-workshop-cover { min-height: 0; aspect-ratio: 16/9; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .dm-workshop-cover img { transition: transform .3s ease-out; }
+  .dm-workshop-cover:hover img { transform: scale(1.025); }
+  .dm-masthead-link span { transition: transform .18s ease-out; }
+  .dm-masthead-link:hover span { transform: translateY(2px); }
+}

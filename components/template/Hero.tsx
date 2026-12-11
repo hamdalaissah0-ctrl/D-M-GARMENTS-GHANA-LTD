@@ -1,16 +1,21 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 
 export default function Hero() {
-  return <section className="dm-hero dm-wrap">
-    <div className="dm-hero-heading"><h1>Uniforms and branding,<br/>made in Accra.</h1>
-      <div><p>We manufacture team uniforms, print fabrics and put your identity on the things people wear and use.</p>
-        <Link className="dm-action" href="/services">Explore our services <ArrowRight size={17}/></Link></div>
-    </div>
-    <div className="dm-hero-media">
-      <Link href="/services#embroidery" className="dm-hero-main"><Image src="/branding/embroidery-workshop.webp" alt="D&M's garment team at work in Accra" fill priority sizes="(min-width:760px) 63vw, 100vw"/><span>Inside the workshop <ArrowUpRight size={18}/></span></Link>
-      <Link href="/services#dtf" className="dm-hero-side"><Image src="/branding/dtf-workshop.webp" alt="D&M's printing specialist beside a textile printer" fill sizes="(min-width:760px) 33vw, 36vw"/><span>Print &amp; finishing <ArrowUpRight size={18}/></span></Link>
-    </div>
-  </section>
+  return (
+    <section className="dm-masthead" aria-labelledby="company-name">
+      <div className="dm-masthead-inner">
+        <div className="dm-masthead-copy">
+          <h1 id="company-name">D&amp;M Garments <span>Ghana Ltd.</span></h1>
+          <p>We design and manufacture uniforms for schools, businesses and site crews. Our workshop also handles embroidery, textile printing and branded merchandise.</p>
+          <a href="#services" className="dm-masthead-link">Explore our services <span aria-hidden="true">↓</span></a>
+        </div>
+        <Link href="/portfolio" className="dm-workshop-cover">
+          <Image src="/branding/embroidery-workshop.webp" alt="The garment team at work in the D&M workshop" fill priority sizes="(min-width: 761px) 54vw, 100vw" />
+          <span>View our work <ArrowUpRight size={18} /></span>
+        </Link>
+      </div>
+    </section>
+  )
 }
