@@ -32,3 +32,23 @@ test("catalogue search preserves the search and offers recovery", async ({ page 
   await page.getByRole("link", { name: "View all garments" }).click()
   await expect(page.getByLabel("Search garments")).toHaveValue("")
 })
+
+test("featured uniforms can be ordered in the chosen quantity", async ({ page }) => {
+  await page.goto("/#shop")
+  const shop = page.locator("#shop")
+  for (const name of ["Nurse scrub set", "Bib apron", "School PE kit", "Reflective work uniform"]) {
+    const card = shop.getByRole("listitem").filter({has: page.getByRole("heading", {name, exact:true})})
+    await expect(card).toBeVisible()
+    await card.getByRole("img").scrollIntoViewIfNeeded()
+    await expect.poll(() => card.getByRole("img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  }
+  const apron = shop.getByRole("listitem").filter({hasText:"Bib apron"})
+  await expect(apron).toContainText("GH₵50 per apron")
+  await apron.getByRole("spinbutton").fill("8")
+  await apron.getByRole("button", {name:"Add to bag"}).click()
+  await apron.getByRole("link", {name:"View bag"}).click()
+  await expect(page.getByLabel("Quantity")).toHaveValue("8")
+  await page.getByRole("link", {name:"Continue to order details"}).click()
+  await expect(page.getByLabel("Product / Service")).toHaveValue("Bib apron")
+  await expect(page.getByLabel("Quantity")).toHaveValue("8")
+})
