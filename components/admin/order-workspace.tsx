@@ -1,5 +1,6 @@
 "use client"
 
+import { notificationStatusLabels } from "@/lib/notification-status"
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -401,10 +402,10 @@ export function OrderWorkspace({
         </Card>
 
         {/* Notification delivery */}
-        {notifications.length > 0 && (
-          <Card>
+        <Card>
             <CardContent className="p-5">
               <h2 className="font-semibold text-foreground">Notifications</h2>
+              {notifications.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No notification was queued for this order.</p>}
               <ul className="mt-3 space-y-2">
                 {notifications.map((n) => (
                   <li key={n.id} className="flex items-start justify-between gap-3 text-sm">
@@ -413,8 +414,10 @@ export function OrderWorkspace({
                         {n.channel} to {n.recipient}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(n.created_at).toLocaleString()}
+                        Queued {new Date(n.created_at).toLocaleString()}
+                        {n.last_attempt_at && <> · Last attempt {new Date(n.last_attempt_at).toLocaleString()}</>}
                       </p>
+                      {n.provider_message_id && <p className="break-all text-xs text-muted-foreground">Provider reference {n.provider_message_id}</p>}
                       {n.status === "failed" && n.error_message && (
                         <p className="mt-0.5 text-xs text-destructive">{n.error_message}</p>
                       )}
@@ -428,14 +431,13 @@ export function OrderWorkspace({
                             : "bg-secondary text-secondary-foreground"
                       }
                     >
-                      {n.status}
+                      {n.channel === "sms" ? notificationStatusLabels[n.status] : n.status}
                     </Badge>
                   </li>
                 ))}
               </ul>
             </CardContent>
-          </Card>
-        )}
+        </Card>
 
         {/* Quote */}
         <Card>

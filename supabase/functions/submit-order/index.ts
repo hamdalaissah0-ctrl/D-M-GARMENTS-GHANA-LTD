@@ -167,33 +167,43 @@ Deno.serve(async (req) => {
 
   // Best-effort SMS notify — failure here must never fail the order itself.
   try {
-    const { data: pending } = await supabase
+    const { data: pending, error: queueError } = await supabase
       .from("notification_events")
-      .select("id, recipient, template, payload")
+      .select("id, recipient, payload, attempt_count, created_at")
+      .eq("channel", "sms")
+      .eq("template", "new_order_internal")
       .eq("order_id", result.order_id)
       .eq("status", "pending")
 
+    if (queueError) throw queueError
     if (pending && pending.length > 0) {
+      const { data: savedOrder, error: orderError } = await supabase.from("orders")
+        .select("customers(phone), order_items(quantity)").eq("id", result.order_id).single()
+      if (orderError) throw orderError
+      const customer = Array.isArray(savedOrder.customers) ? savedOrder.customers[0] : savedOrder.customers
+      const units = savedOrder.order_items.reduce((total: number, item: { quantity: number }) => total + item.quantity, 0)
       const provider = createNotificationProvider()
       for (const event of pending) {
         const payload = event.payload as { order_number?: string; customer_name?: string }
-        const message = `NEW D&M ORDER\nOrder: ${payload.order_number}\nCustomer: ${payload.customer_name}\nPhone: ${body.phone}\nItems: ${body.items.length}\nSubmitted: ${new Date().toISOString()}`
+        const message = `NEW D&M ORDER\nOrder: ${payload.order_number}\nCustomer: ${payload.customer_name}\nPhone: ${customer?.phone ?? "See order details"}\nItems: ${savedOrder.order_items.length} lines, ${units} units\nSubmitted: ${event.created_at}`
 
-        const { data: claimed } = await supabase.from("notification_events")
-          .update({ status: "retrying", last_attempt_at: new Date().toISOString() })
+        const { data: claimed, error: claimError } = await supabase.from("notification_events")
+          .update({ status: "retrying", attempt_count: event.attempt_count + 1, last_attempt_at: new Date().toISOString() })
           .eq("id", event.id).eq("status", "pending").select("id").maybeSingle()
+        if (claimError) throw claimError
         if (!claimed) continue
         const result2 = await provider.sendSMS(event.recipient, message)
 
-        await supabase
+        const { error: recordError } = await supabase
           .from("notification_events")
           .update({
             status: result2.ok ? "sent" : "failed",
-            attempt_count: 1,
+            provider_message_id: result2.ok ? result2.providerMessageId ?? null : null,
             last_attempt_at: new Date().toISOString(),
             error_message: result2.ok ? null : result2.error,
           })
           .eq("id", event.id)
+        if (recordError) throw recordError
       }
     }
   } catch (notifyErr) {
