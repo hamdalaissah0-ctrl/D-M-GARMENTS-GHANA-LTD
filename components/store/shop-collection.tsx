@@ -10,8 +10,8 @@ const covers: Record<string, string> = {
   "bib-apron": "apron-flyer",
   "school-pe-kit": "pe-cover",
   "reflective-work-uniform": "reflective",
-  "school-shirt-shorts-green-trim": "school-cover",
-  "school-shirt-shorts-navy-trim": "school-cover",
+  "school-shirt-shorts-green-trim": "school-green-cover",
+  "school-shirt-shorts-navy-trim": "school-navy-cover",
 }
 
 export function ShopBanner({ home = false }: { home?: boolean }) {
